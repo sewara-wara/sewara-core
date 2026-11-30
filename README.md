@@ -17,7 +17,9 @@ cp .env.example .env   # then fill in the values
 
 | Variable | Description |
 | --- | --- |
-| `NODE_ENV` | `development` / `production` (stack traces are hidden in production) |
+| `NODE_ENV` | `development` / `production` (in production, stack traces and unexpected error details are hidden) |
+| `MAINTENANCE_MODE` | Optional. `true` makes every endpoint return 503 until it is turned off |
+| `MAINTENANCE_MESSAGE` | Optional. Custom message for maintenance responses |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | MySQL connection |
 | `DB_CA_CERT` | CA certificate, with literal `\n` for newlines |
 | `JWT_SECRET` | Secret used to sign JWT tokens |

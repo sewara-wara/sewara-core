@@ -4,7 +4,7 @@ const jwt = require("jsonwebtoken");
 const bcrypt = require("bcryptjs");
 const statusCode = require('../config/statusCode.js');
 const { errorResponse } = require('../helpers/errorHelper.js');
-const { sanitizeUser, USER_ROLES, normalizePhone } = require('../helpers/userHelper');
+const { sanitizeUser, USER_ROLES, normalizePhone, isValidEmail, MIN_PASSWORD_LENGTH } = require('../helpers/userHelper');
 const asyncHandler = require('../helpers/asyncHandler.js');
 const { sendOtp } = require('./otpController'); 
 
@@ -13,6 +13,14 @@ exports.register = asyncHandler(async (req, res, next) => {
 
     if (!name || !email || !password) {
         return next(errorResponse('Semua field wajib diisi', statusCode.bad_request));
+    }
+
+    if (!isValidEmail(email)) {
+        return next(errorResponse('Format email tidak valid', statusCode.bad_request));
+    }
+
+    if (String(password).length < MIN_PASSWORD_LENGTH) {
+        return next(errorResponse(`Kata sandi minimal ${MIN_PASSWORD_LENGTH} karakter`, statusCode.bad_request));
     }
 
     if (!USER_ROLES.includes(role)) {

@@ -7,6 +7,12 @@ const app = express();
 
 app.use(cors());
 app.use(express.json());
+// Request tanpa body JSON: hindari error saat controller membaca req.body
+app.use((req, res, next) => {
+    req.body = req.body || {};
+    next();
+});
+app.use(require('../app/middlewares/maintenance.js'));
 
 const routerApps = require('../app/routers/router.js');
 const errorMiddleware = require('../app/middlewares/error.js');

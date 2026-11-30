@@ -117,9 +117,11 @@ Mengubah nama dan email user yang sedang login. Kedua field wajib dikirim walaup
 | --- | --- | --- |
 | 400 | `name` atau `email` kosong | `Nama dan email wajib diisi` |
 | 400 | `phone` bukan nomor HP Indonesia | `Nomor HP tidak valid` |
+| 400 | Format email salah | `Format email tidak valid` |
+| 409 | Email sudah dipakai akun lain | `Email sudah digunakan akun lain` |
 | 404 | User tidak ditemukan | `User tidak ditemukan` |
 
-Endpoint ini belum mengecek apakah email baru sudah dipakai user lain, dan tidak meminta verifikasi ulang untuk email baru.
+Endpoint ini tidak meminta verifikasi ulang untuk email baru.
 
 ---
 
@@ -157,7 +159,8 @@ Mengganti password user yang sedang login.
 | --- | --- | --- |
 | 400 | Ada field yang kosong | `Kata sandi lama dan kata sandi baru wajib diisi` |
 | 404 | User tidak ditemukan | `User tidak ditemukan` |
-| 401 | Password lama salah | `Kata sandi lama tidak cocok` |
+| 400 | Password lama salah | `Kata sandi lama tidak cocok` |
+| 400 | Kata sandi baru kurang dari 6 karakter | `Kata sandi baru minimal 6 karakter` |
 
 ---
 

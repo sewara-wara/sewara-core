@@ -9,13 +9,14 @@ Dokumentasi endpoint REST API Sewara Core: payload yang dikirim dan bentuk respo
 | Auth | [auth.md](auth.md) | Login, register, verifikasi email, kirim ulang OTP |
 | User | [user.md](user.md) | Profil, ubah data, foto profil, tipe user, ganti password, hapus akun |
 | Property | [property.md](property.md) | Posting, daftar, detail, ubah, status, dan hapus properti (rumah / ruko) |
+| Tenant | [tenant.md](tenant.md) | Catat penyewa, perpanjang, akhiri sewa, dan hapus |
 | Upload | [upload.md](upload.md) | Signature dan cara upload foto ke Cloudinary |
 
 Baca dulu [Informasi umum](#informasi-umum) di bawah (base URL, header auth, format response, error umum) sebelum masuk ke dokumen per fitur.
 
 ## Status endpoint
 
-Semua endpoint auth, user, property, dan upload sudah aktif di [app/routers/router.js](../app/routers/router.js).
+Semua endpoint auth, user, property, tenant, dan upload sudah aktif di [app/routers/router.js](../app/routers/router.js).
 
 | Method | Endpoint | Auth | Status |
 | --- | --- | --- | --- |
@@ -36,6 +37,11 @@ Semua endpoint auth, user, property, dan upload sudah aktif di [app/routers/rout
 | POST | [`/property/:id/update`](property.md#post-propertyidupdate) | Ya | ✅ Aktif |
 | POST | [`/property/:id/status`](property.md#post-propertyidstatus) | Ya | ✅ Aktif |
 | DELETE | [`/property/:id`](property.md#delete-propertyid) | Ya | ✅ Aktif |
+| GET | [`/tenant`](tenant.md#get-tenant) | Ya | ✅ Aktif |
+| POST | [`/tenant`](tenant.md#post-tenant) | Ya | ✅ Aktif |
+| POST | [`/tenant/:id/update`](tenant.md#post-tenantidupdate) | Ya | ✅ Aktif |
+| POST | [`/tenant/:id/end`](tenant.md#post-tenantidend) | Ya | ✅ Aktif |
+| DELETE | [`/tenant/:id`](tenant.md#delete-tenantid) | Ya | ✅ Aktif |
 | POST | [`/upload/signature`](upload.md#post-uploadsignature) | Ya | ✅ Aktif |
 
 Route untuk post dan comment masih dikomentari di router. Controller post dan comment sudah dihapus dari repo (bisa dikembalikan dari git history), jadi belum didokumentasikan di sini.
@@ -94,19 +100,53 @@ Error berikut bisa muncul di endpoint mana pun yang relevan:
 | HTTP | Kapan | `message` |
 | --- | --- | --- |
 | 400 | Header `x-access-token` tidak dikirim | `No token provided!` |
-| 401 | Token tidak valid / kedaluwarsa | `Unauthorized!` |
+| 400 | Body bukan JSON yang valid | `Format data tidak valid. Kirim body dalam format JSON.` |
+| 401 | Token tidak valid / kedaluwarsa, **atau akun sudah dihapus** | `Unauthorized!` |
 | 404 | Route tidak ada | `Route tidak ditemukan` |
+| 409 | Data unik bentrok (misalnya email) | `Data sudah terdaftar.` atau pesan spesifik endpoint |
+| 413 | Body terlalu besar | `Data yang dikirim terlalu besar.` |
 | 429 | Kena rate limit | Lihat [Rate limit](#rate-limit) |
-| 500 | Kesalahan server / database | `Internal Server Error` atau pesan error terkait |
+| 500 | Kesalahan server / database yang tidak terduga | Di production: `Terjadi kesalahan pada server. Silakan coba lagi.` (detail hanya di log server) |
+| 503 | Mode maintenance aktif | Lihat [Maintenance](#maintenance) |
+
+**Arti 401 di semua endpoint:** sesi tidak berlaku lagi. Client sebaiknya menghapus token dan mengarahkan user ke halaman login. Kesalahan input (misalnya kata sandi lama salah) memakai 400, bukan 401. Pengecualian: `POST /login` membalas 401 untuk `Password salah`.
 
 ### Rate limit
 
-Dihitung per IP.
+Dihitung per IP client (header `x-nf-client-connection-ip` dari Netlify). Limiter OTP dihitung per IP + email.
 
-| Limiter | Dipakai di | Batas | `message` saat terlampaui |
+| Limiter | Dipakai di | Batas | Awal `message` saat terlampaui |
 | --- | --- | --- | --- |
-| `authLimiter` | `/login` | 10 request / 15 menit | `Terlalu banyak percobaan login. Coba lagi nanti.` |
-| `getLimiter` | `GET /user` | 20 request / menit | `Terlalu banyak permintaan. Coba lagi nanti.` |
+| `authLimiter` | `/login` | 10 request / 15 menit | `Terlalu banyak percobaan login.` |
+| `otpVerifyLimiter` | `/verify-email` | 10 request / 15 menit | `Terlalu banyak percobaan kode OTP.` |
+| `otpResendLimiter` | `/resend-otp` | 3 request / 15 menit | `Terlalu sering meminta kode OTP.` |
+| `getLimiter` | `GET /user` | 20 request / menit | `Terlalu banyak permintaan.` |
+
+Pesan 429 selalu diakhiri sisa waktu tunggu milik user tersebut, dan `retry_after` berisi sisa waktu dalam detik:
+
+```json
+{
+  "code": 429,
+  "message": "Terlalu banyak percobaan login. Coba lagi dalam 12 menit.",
+  "retry_after": 704
+}
+```
+
+Response 429 juga menyertakan header `Retry-After` (detik) dan header standar `RateLimit-*`.
+
+### Maintenance
+
+Set env `MAINTENANCE_MODE=true` di Netlify lalu redeploy untuk menutup API sementara. Semua endpoint membalas:
+
+```json
+{
+  "code": 503,
+  "message": "Server sedang dalam perbaikan. Silakan coba beberapa saat lagi.",
+  "maintenance": true
+}
+```
+
+Pesan bisa diganti lewat env `MAINTENANCE_MESSAGE`. Hapus / set `false` lalu redeploy untuk membuka kembali.
 
 ### Objek `user`
 

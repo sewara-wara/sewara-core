@@ -153,6 +153,7 @@ Menandai properti tersedia atau tersewa.
 | HTTP | Kapan | `message` |
 | --- | --- | --- |
 | 400 | `status` selain `available` / `rented` | `Status harus available atau rented` |
+| 409 | `available` padahal masih ada penyewa aktif | `Akhiri sewa penyewa aktif dulu di menu Penyewa` |
 | 404 / 403 | Sama seperti update | |
 
 ---

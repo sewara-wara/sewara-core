@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const auth = require("../middlewares/auth.js");
-const { authLimiter, getLimiter } = require('../middlewares/rateLimiter');
+const { authLimiter, getLimiter, otpVerifyLimiter, otpResendLimiter } = require('../middlewares/rateLimiter');
 // const upload = require("../middleware/upload.js");
 
 // const version = require('../controllers/versionController.js');
@@ -10,10 +10,10 @@ const { authLimiter, getLimiter } = require('../middlewares/rateLimiter');
 const authController = require('../controllers/authController.js');
 router.post('/login', authLimiter, authController.login);
 router.post('/register', authController.register);
-router.post('/verify-email', authController.verifyEmail);
+router.post('/verify-email', otpVerifyLimiter, authController.verifyEmail);
 
 const otpController = require('../controllers/otpController.js');
-router.post('/resend-otp', otpController.resendOtp);
+router.post('/resend-otp', otpResendLimiter, otpController.resendOtp);
 
 const user = require('../controllers/userController.js');
 router.get('/user', getLimiter, auth.verifyToken, user.getUser);
@@ -46,6 +46,13 @@ router.get('/property/:id', auth.verifyToken, property.getPropertyDetail);
 router.post('/property/:id/update', auth.verifyToken, property.updateProperty);
 router.post('/property/:id/status', auth.verifyToken, property.updatePropertyStatus);
 router.delete('/property/:id', auth.verifyToken, property.deleteProperty);
+
+const tenant = require('../controllers/tenantController.js');
+router.get('/tenant', auth.verifyToken, tenant.getTenants);
+router.post('/tenant', auth.verifyToken, tenant.createTenant);
+router.post('/tenant/:id/update', auth.verifyToken, tenant.updateTenant);
+router.post('/tenant/:id/end', auth.verifyToken, tenant.endTenant);
+router.delete('/tenant/:id', auth.verifyToken, tenant.deleteTenant);
 
 const uploadController = require('../controllers/uploadController.js');
 router.post('/upload/signature', auth.verifyToken, uploadController.getUploadSignature);
