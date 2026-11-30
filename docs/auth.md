@@ -55,7 +55,7 @@ Data user ada di field `user` dan token di field `session`, bukan di `data`.
 | 401 | Password salah | `Password salah` |
 | 403 | Password benar tapi email belum diverifikasi. OTP baru otomatis dikirim ke email. | `Akun Anda belum diverifikasi. OTP telah dikirim ulang ke email Anda` |
 | 500 | Gagal mengirim email OTP | `Gagal mengirim OTP` |
-| 429 | Lebih dari 10 percobaan dalam 15 menit | `Terlalu banyak percobaan login. Coba lagi nanti.` |
+| 429 | Lebih dari 10 percobaan dalam 15 menit | `Terlalu banyak percobaan login. Coba lagi dalam <sisa waktu>.` (lihat [Rate limit](README.md#rate-limit)) |
 
 Saat menerima **403**, arahkan user ke halaman input OTP, lalu panggil [`/verify-email`](#post-verify-email).
 

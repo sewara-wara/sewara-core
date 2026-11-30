@@ -115,14 +115,24 @@ Error berikut bisa muncul di endpoint mana pun yang relevan:
 
 Dihitung per IP client (header `x-nf-client-connection-ip` dari Netlify). Limiter OTP dihitung per IP + email.
 
-| Limiter | Dipakai di | Batas | `message` saat terlampaui |
+| Limiter | Dipakai di | Batas | Awal `message` saat terlampaui |
 | --- | --- | --- | --- |
-| `authLimiter` | `/login` | 10 request / 15 menit | `Terlalu banyak percobaan login. Coba lagi nanti.` |
-| `otpVerifyLimiter` | `/verify-email` | 10 request / 15 menit | `Terlalu banyak percobaan kode OTP. Coba lagi dalam 15 menit.` |
-| `otpResendLimiter` | `/resend-otp` | 3 request / 15 menit | `Terlalu sering meminta kode OTP. Coba lagi dalam 15 menit.` |
-| `getLimiter` | `GET /user` | 20 request / menit | `Terlalu banyak permintaan. Coba lagi nanti.` |
+| `authLimiter` | `/login` | 10 request / 15 menit | `Terlalu banyak percobaan login.` |
+| `otpVerifyLimiter` | `/verify-email` | 10 request / 15 menit | `Terlalu banyak percobaan kode OTP.` |
+| `otpResendLimiter` | `/resend-otp` | 3 request / 15 menit | `Terlalu sering meminta kode OTP.` |
+| `getLimiter` | `GET /user` | 20 request / menit | `Terlalu banyak permintaan.` |
 
-Response 429 menyertakan header standar `RateLimit-*` (sisa kuota & waktu reset).
+Pesan 429 selalu diakhiri sisa waktu tunggu milik user tersebut, dan `retry_after` berisi sisa waktu dalam detik:
+
+```json
+{
+  "code": 429,
+  "message": "Terlalu banyak percobaan login. Coba lagi dalam 12 menit.",
+  "retry_after": 704
+}
+```
+
+Response 429 juga menyertakan header `Retry-After` (detik) dan header standar `RateLimit-*`.
 
 ### Maintenance
 
