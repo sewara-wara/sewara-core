@@ -54,8 +54,18 @@ exports.validateProperty = (body, userId) => {
         return { error: 'Akses kendaraan harus motorcycle atau car' };
     }
 
-    if (isBlank(b.address) || isBlank(b.city) || isBlank(b.district)) {
-        return { error: 'Alamat, kota, dan kecamatan wajib diisi' };
+    if (isBlank(b.address) || isBlank(b.province) || isBlank(b.city) || isBlank(b.district)) {
+        return { error: 'Alamat, provinsi, kota, dan kecamatan wajib diisi' };
+    }
+
+    // Kode wilayah BPS: provinsi 2 digit, kab/kota 4 digit, kecamatan 7 digit,
+    // dan setiap kode harus berada di dalam kode induknya.
+    const provinceId = String(b.province_id ?? '');
+    const cityId = String(b.city_id ?? '');
+    const districtId = String(b.district_id ?? '');
+    if (!/^\d{2}$/.test(provinceId) || !/^\d{4}$/.test(cityId) || !/^\d{7}$/.test(districtId) ||
+        !cityId.startsWith(provinceId) || !districtId.startsWith(cityId)) {
+        return { error: 'Kode wilayah tidak valid' };
     }
 
     const latitude = Number(b.latitude);
@@ -111,8 +121,12 @@ exports.validateProperty = (body, userId) => {
             bathrooms,
             vehicle_access: b.vehicle_access,
             address: String(b.address).trim(),
+            province: String(b.province).trim(),
+            province_id: provinceId,
             city: String(b.city).trim(),
+            city_id: cityId,
             district: String(b.district).trim(),
+            district_id: districtId,
             latitude,
             longitude,
             photos: JSON.stringify(photos),
@@ -149,8 +163,12 @@ exports.sanitizeProperty = (row) => {
         bathrooms: row.bathrooms,
         vehicle_access: row.vehicle_access,
         address: row.address,
+        province: row.province,
+        province_id: row.province_id,
         city: row.city,
+        city_id: row.city_id,
         district: row.district,
+        district_id: row.district_id,
         latitude: Number(row.latitude),
         longitude: Number(row.longitude),
         photos: parsePhotos(row.photos),

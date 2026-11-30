@@ -10,7 +10,7 @@ const {
 
 const COLUMNS = [
     'type', 'title', 'building_area', 'floors', 'bedrooms', 'bathrooms', 'vehicle_access',
-    'address', 'city', 'district', 'latitude', 'longitude', 'photos', 'price_per_year',
+    'address', 'province', 'province_id', 'city', 'city_id', 'district', 'district_id', 'latitude', 'longitude', 'photos', 'price_per_year',
     'min_rent_months', 'electricity_va', 'water_source', 'furnishing', 'description'
 ];
 

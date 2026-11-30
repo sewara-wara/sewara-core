@@ -18,8 +18,12 @@ Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`).
 | `bathrooms` | number | Jumlah kamar mandi |
 | `vehicle_access` | string | `motorcycle` (motor saja) atau `car` (bisa masuk mobil) |
 | `address` | string | Alamat lengkap |
-| `city` | string | Kota / kabupaten |
-| `district` | string | Kecamatan |
+| `province` | string | Provinsi, contoh `Jawa Barat` |
+| `province_id` | string | Kode provinsi (2 digit), contoh `32` |
+| `city` | string | Kab/kota, contoh `Kota Bandung` |
+| `city_id` | string | Kode kab/kota (4 digit, diawali `province_id`), contoh `3273` |
+| `district` | string | Kecamatan, contoh `Coblong` |
+| `district_id` | string | Kode kecamatan (7 digit, diawali `city_id`), contoh `3273230` |
 | `latitude`, `longitude` | number | Titik lokasi |
 | `photos` | string[] | URL Cloudinary berurutan, foto pertama = cover. 1 sampai 8 foto |
 | `price_per_year` | number | Harga sewa per tahun (Rupiah) |
@@ -31,6 +35,8 @@ Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`).
 | `status` | string | `available` (tersedia) atau `rented` (tersewa). Default `available` |
 | `owner` | object | Hanya di detail, create, update, dan status: `{ id, name, phone }` untuk tombol WhatsApp |
 | `created_at`, `updated_at` | string (ISO 8601) | |
+
+Nama dan kode wilayah berasal dari [api-wilayah-indonesia](https://samsuddhuha.github.io/api-wilayah-indonesia/) (kode BPS). Kirim **nama dan kode** sekaligus: nama untuk ditampilkan, kode untuk filter. Properti yang dibuat sebelum migrasi `005` bisa punya `province`, `province_id`, `city_id`, dan `district_id` bernilai `null` sampai diubah.
 
 ## Alur posting properti
 
@@ -57,8 +63,12 @@ Membuat listing baru. Body berisi semua field di [objek `property`](#objek-prope
   "bathrooms": 2,
   "vehicle_access": "car",
   "address": "Jl. Melati No. 1, RT 02/RW 05",
-  "city": "Bandung",
+  "province": "Jawa Barat",
+  "province_id": "32",
+  "city": "Kota Bandung",
+  "city_id": "3273",
   "district": "Coblong",
+  "district_id": "3273230",
   "latitude": -6.8915,
   "longitude": 107.6107,
   "photos": [
@@ -81,7 +91,7 @@ Membuat listing baru. Body berisi semua field di [objek `property`](#objek-prope
 | --- | --- | --- |
 | 403 | User bukan pemilik | `Hanya pemilik kontrakan yang bisa memposting properti` |
 | 400 | Pemilik belum punya nomor WhatsApp | `Lengkapi nomor WhatsApp di profil sebelum memposting properti` |
-| 400 | Validasi gagal | Pesan sesuai field, misalnya `Judul wajib diisi, 5 sampai 150 karakter`, `Titik lokasi wajib dipilih`, `Foto wajib diisi, 1 sampai 8 foto`, `URL foto tidak valid`, `Minimal sewa harus 6, 12, atau 24 bulan` |
+| 400 | Validasi gagal | Pesan sesuai field, misalnya `Judul wajib diisi, 5 sampai 150 karakter`, `Alamat, provinsi, kota, dan kecamatan wajib diisi`, `Kode wilayah tidak valid`, `Titik lokasi wajib dipilih`, `Foto wajib diisi, 1 sampai 8 foto`, `URL foto tidak valid`, `Minimal sewa harus 6, 12, atau 24 bulan` |
 
 `URL foto tidak valid` muncul kalau ada URL yang bukan hasil upload user ini (folder `properties/user_<id>/` di akun Cloudinary Sewara) atau sudah diberi transformasi.
 
