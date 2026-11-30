@@ -27,6 +27,7 @@ Data penyewa yang dicatat pemilik untuk propertinya. Selama penyewa **aktif**, p
 | [`POST /tenant`](#post-tenant) | Jadi `rented` |
 | [`POST /tenant/:id/end`](#post-tenantidend) | Jadi `available` |
 | [`DELETE /tenant/:id`](#delete-tenantid) penyewa aktif | Jadi `available` |
+| [`DELETE /property/:id`](property.md#delete-propertyid) saat masih ada penyewa aktif | Ditolak `409` |
 | [`POST /property/:id/status`](property.md#post-propertyidstatus) `available` saat masih ada penyewa aktif | Ditolak `409` |
 
 Satu properti hanya bisa punya **satu** penyewa aktif.
@@ -104,6 +105,8 @@ Mengakhiri sewa: `status` jadi `ended` dan properti kembali `available`. Data pe
 
 ✅ Aktif · 🔒 Butuh `x-access-token`
 
-Menghapus data penyewa permanen. Kalau penyewa masih aktif, properti kembali `available`.
+Menghapus data penyewa (**soft delete**): baris tetap di database dengan `deleted_at` terisi, tapi tidak lagi muncul di `GET /tenant` (termasuk `?status=all`) dan endpoint lain membalas 404. Kalau penyewa masih aktif, sewanya sekaligus diakhiri (`status = ended`) dan properti kembali `available`.
+
+Untuk alur normal gunakan [`POST /tenant/:id/end`](#post-tenantidend); hapus ditujukan untuk data yang salah input.
 
 **Response 200**: `message` `Data penyewa berhasil dihapus.`

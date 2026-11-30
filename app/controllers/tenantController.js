@@ -18,7 +18,7 @@ const TENANT_SELECT = `
     JOIN properties p ON p.id = t.property_id`;
 
 const findTenant = async (conn, id) => {
-    const [rows] = await conn.query(`${TENANT_SELECT} WHERE t.id = ?`, [id]);
+    const [rows] = await conn.query(`${TENANT_SELECT} WHERE t.id = ? AND t.deleted_at IS NULL`, [id]);
     return rows[0];
 };
 
@@ -62,7 +62,7 @@ exports.getTenants = asyncHandler(async (req, res, next) => {
 
     const [rows] = await db.query(
         `${TENANT_SELECT}
-         WHERE t.user_id = ? ${status === 'all' ? '' : 'AND t.status = ?'}
+         WHERE t.user_id = ? AND t.deleted_at IS NULL ${status === 'all' ? '' : 'AND t.status = ?'}
          ORDER BY t.status = 'ended', t.end_date ASC, t.id DESC`,
         status === 'all' ? [req.id_user] : [req.id_user, status]
     );
@@ -88,7 +88,7 @@ exports.createTenant = asyncHandler(async (req, res, next) => {
     const result = await withTransaction(async (conn) => {
         // FOR UPDATE: two requests can't both rent out the same property
         const [properties] = await conn.query(
-            'SELECT id, user_id, status FROM properties WHERE id = ? FOR UPDATE',
+            'SELECT id, user_id, status FROM properties WHERE id = ? AND deleted_at IS NULL FOR UPDATE',
             [propertyId]
         );
         const property = properties[0];
@@ -101,7 +101,7 @@ exports.createTenant = asyncHandler(async (req, res, next) => {
         }
 
         const [active] = await conn.query(
-            "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' LIMIT 1",
+            "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' AND deleted_at IS NULL LIMIT 1",
             [propertyId]
         );
         if (active.length > 0) {
@@ -182,13 +182,19 @@ exports.endTenant = asyncHandler(async (req, res, next) => {
     });
 });
 
-// Deletes the record. Deleting an active tenant also frees the property.
+// Soft delete: the row stays in the database but is hidden everywhere.
+// Deleting an active tenant also ends the lease and frees the property.
 exports.deleteTenant = asyncHandler(async (req, res, next) => {
     const tenant = await findOwned(req, next);
     if (!tenant) return;
 
     await withTransaction(async (conn) => {
-        await conn.query('DELETE FROM tenants WHERE id = ?', [tenant.id]);
+        await conn.query(
+            `UPDATE tenants
+             SET deleted_at = NOW(), status = 'ended', ended_at = COALESCE(ended_at, NOW()), updated_at = NOW()
+             WHERE id = ?`,
+            [tenant.id]
+        );
         if (tenant.status === 'active') {
             await conn.query(
                 "UPDATE properties SET status = 'available', updated_at = NOW() WHERE id = ?",
