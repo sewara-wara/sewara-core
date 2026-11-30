@@ -1,0 +1,158 @@
+# Property
+
+Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`). Masa sewa minimal 6 bulan, jadi harga disimpan **per tahun**. Semua endpoint butuh header `x-access-token`.
+
+> Base URL, header `x-access-token`, format response, dan error umum ada di [README.md](README.md#informasi-umum).
+
+## Objek `property`
+
+| Field | Tipe | Keterangan |
+| --- | --- | --- |
+| `id` | number | ID properti |
+| `user_id` | number | ID pemilik |
+| `type` | string | `house` (rumah) atau `shophouse` (ruko) |
+| `title` | string | Judul, 5 sampai 150 karakter |
+| `building_area` | number | Luas bangunan dalam m² |
+| `floors` | number | Jumlah lantai |
+| `bedrooms` | number | Jumlah kamar tidur (boleh `0` untuk ruko) |
+| `bathrooms` | number | Jumlah kamar mandi |
+| `vehicle_access` | string | `motorcycle` (motor saja) atau `car` (bisa masuk mobil) |
+| `address` | string | Alamat lengkap |
+| `city` | string | Kota / kabupaten |
+| `district` | string | Kecamatan |
+| `latitude`, `longitude` | number | Titik lokasi |
+| `photos` | string[] | URL Cloudinary berurutan, foto pertama = cover. 1 sampai 8 foto |
+| `price_per_year` | number | Harga sewa per tahun (Rupiah) |
+| `min_rent_months` | number | Minimal sewa: `6`, `12`, atau `24` bulan |
+| `electricity_va` | number \| null | Opsional. Daya listrik (VA) |
+| `water_source` | string \| null | Opsional. `pdam` atau `well` (sumur) |
+| `furnishing` | string \| null | Opsional. `unfurnished`, `semi`, atau `furnished` |
+| `description` | string \| null | Opsional. Deskripsi bebas |
+| `status` | string | `available` (tersedia) atau `rented` (tersewa). Default `available` |
+| `owner` | object | Hanya di detail, create, update, dan status: `{ id, name, phone }` untuk tombol WhatsApp |
+| `created_at`, `updated_at` | string (ISO 8601) | |
+
+## Alur posting properti
+
+1. Untuk setiap foto: minta signature dengan [`POST /upload/signature`](upload.md#post-uploadsignature) `type: "property"`, upload ke Cloudinary, simpan `secure_url`.
+2. Kirim semua field + array `photos` ke [`POST /property`](#post-property).
+
+Hanya user dengan `role = owner` **dan** sudah punya nomor WhatsApp yang bisa memposting.
+
+---
+
+## `POST /property`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Membuat listing baru. Body berisi semua field di [objek `property`](#objek-property) kecuali `id`, `user_id`, `status`, `owner`, dan timestamp. Field opsional boleh dikosongkan atau tidak dikirim.
+
+```json
+{
+  "type": "house",
+  "title": "Rumah 2 lantai dekat pasar",
+  "building_area": 72,
+  "floors": 2,
+  "bedrooms": 3,
+  "bathrooms": 2,
+  "vehicle_access": "car",
+  "address": "Jl. Melati No. 1, RT 02/RW 05",
+  "city": "Bandung",
+  "district": "Coblong",
+  "latitude": -6.8915,
+  "longitude": 107.6107,
+  "photos": [
+    "https://res.cloudinary.com/<cloud_name>/image/upload/v1793854028/properties/user_12/3f9a1c2b7d4e5f60.jpg"
+  ],
+  "price_per_year": 30000000,
+  "min_rent_months": 6,
+  "electricity_va": 2200,
+  "water_source": "pdam",
+  "furnishing": "unfurnished",
+  "description": "Dekat sekolah dan pasar."
+}
+```
+
+**Response 200**: `message` `Properti berhasil diterbitkan.` dan `data` berisi objek `property` (dengan `owner`).
+
+**Response error**
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 403 | User bukan pemilik | `Hanya pemilik kontrakan yang bisa memposting properti` |
+| 400 | Pemilik belum punya nomor WhatsApp | `Lengkapi nomor WhatsApp di profil sebelum memposting properti` |
+| 400 | Validasi gagal | Pesan sesuai field, misalnya `Judul wajib diisi, 5 sampai 150 karakter`, `Titik lokasi wajib dipilih`, `Foto wajib diisi, 1 sampai 8 foto`, `URL foto tidak valid`, `Minimal sewa harus 6, 12, atau 24 bulan` |
+
+`URL foto tidak valid` muncul kalau ada URL yang bukan hasil upload user ini (folder `properties/user_<id>/` di akun Cloudinary Sewara) atau sudah diberi transformasi.
+
+---
+
+## `GET /property/mine`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Daftar properti milik user yang sedang login, terbaru dulu. Item tidak menyertakan `owner`.
+
+**Response 200**
+```json
+{
+  "code": 200,
+  "message": "Mengambil properti berhasil.",
+  "data": [ { "id": 1, "title": "Rumah 2 lantai dekat pasar", "status": "available", "...": "..." } ]
+}
+```
+
+---
+
+## `GET /property/:id`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Detail satu properti, termasuk `owner`. Bisa diakses semua user yang login.
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 404 | ID tidak ada atau pemiliknya sudah menghapus akun | `Properti tidak ditemukan` |
+
+---
+
+## `POST /property/:id/update`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Mengganti seluruh isi listing. Body sama dengan [`POST /property`](#post-property), dan **semua field wajib dikirim ulang** (termasuk `photos` lengkap dengan urutan barunya). Status tidak ikut berubah.
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 404 | Properti tidak ada | `Properti tidak ditemukan` |
+| 403 | Bukan milik user ini | `Anda tidak memiliki akses ke properti ini` |
+| 400 | Validasi gagal | Sama seperti create |
+
+---
+
+## `POST /property/:id/status`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Menandai properti tersedia atau tersewa.
+
+```json
+{ "status": "rented" }
+```
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 400 | `status` selain `available` / `rented` | `Status harus available atau rented` |
+| 404 / 403 | Sama seperti update | |
+
+---
+
+## `DELETE /property/:id`
+
+✅ Aktif · 🔒 Butuh `x-access-token`
+
+Menghapus properti secara permanen.
+
+**Response 200**: `message` `Properti berhasil dihapus.`
+
+Foto di Cloudinary **tidak ikut terhapus**.
