@@ -38,6 +38,15 @@ router.delete('/user/delete', auth.verifyToken, user.deleteUser);
 // router.put('/api/comment/:commentId', auth.verifyToken, comment.updateComment);
 // router.delete('/api/comment/:commentId', auth.verifyToken, comment.deleteComment);
 
+const property = require('../controllers/propertyController.js');
+// `/property/mine` must stay above `/property/:id`
+router.get('/property/mine', auth.verifyToken, property.getMyProperties);
+router.post('/property', auth.verifyToken, property.createProperty);
+router.get('/property/:id', auth.verifyToken, property.getPropertyDetail);
+router.post('/property/:id/update', auth.verifyToken, property.updateProperty);
+router.post('/property/:id/status', auth.verifyToken, property.updatePropertyStatus);
+router.delete('/property/:id', auth.verifyToken, property.deleteProperty);
+
 const uploadController = require('../controllers/uploadController.js');
 router.post('/upload/signature', auth.verifyToken, uploadController.getUploadSignature);
 

@@ -11,17 +11,28 @@ Foto diupload langsung dari aplikasi ke Cloudinary, tidak lewat API. API hanya m
 3. Upload foto ke `upload_url` dari response. Lihat [Upload ke Cloudinary](#upload-ke-cloudinary).
 4. Kirim `secure_url` dari Cloudinary ke [`POST /user/update-photo`](user.md#post-userupdate-photo).
 
+## Alur upload foto properti
+
+1. Kecilkan foto di aplikasi (lebar sekitar 1600 px).
+2. Untuk **setiap** foto, panggil [`POST /upload/signature`](#post-uploadsignature) dengan `type: "property"`, lalu upload ke `upload_url`.
+3. Kumpulkan semua `secure_url` sesuai urutan tampil, lalu kirim sebagai `photos` ke [`POST /property`](property.md#post-property) atau [`POST /property/:id/update`](property.md#post-propertyidupdate).
+
 ## `POST /upload/signature`
 
 ✅ Aktif · 🔒 Butuh `x-access-token`
 
-Membuat signature untuk satu kali proses upload. Foto profil setiap user punya lokasi tetap, jadi foto baru otomatis menimpa foto lama.
+Membuat signature untuk satu kali proses upload (satu foto).
+
+| `type` | `public_id` | Keterangan |
+| --- | --- | --- |
+| `profile` | `profiles/user_<id>` | Lokasi tetap, foto baru otomatis menimpa foto lama. Lebar maksimal 800 px |
+| `property` | `properties/user_<id>/<16 karakter acak>` | Lokasi baru setiap foto, tidak saling menimpa. Lebar maksimal 1600 px |
 
 **Body**
 
 | Field | Tipe | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| `type` | string | Ya | Saat ini hanya `profile` |
+| `type` | string | Ya | `profile` atau `property` |
 
 ```json
 {

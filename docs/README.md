@@ -8,13 +8,14 @@ Dokumentasi endpoint REST API Sewara Core: payload yang dikirim dan bentuk respo
 | --- | --- | --- |
 | Auth | [auth.md](auth.md) | Login, register, verifikasi email, kirim ulang OTP |
 | User | [user.md](user.md) | Profil, ubah data, foto profil, tipe user, ganti password, hapus akun |
+| Property | [property.md](property.md) | Posting, daftar, detail, ubah, status, dan hapus properti (rumah / ruko) |
 | Upload | [upload.md](upload.md) | Signature dan cara upload foto ke Cloudinary |
 
 Baca dulu [Informasi umum](#informasi-umum) di bawah (base URL, header auth, format response, error umum) sebelum masuk ke dokumen per fitur.
 
 ## Status endpoint
 
-Semua endpoint auth, user, dan upload sudah aktif di [app/routers/router.js](../app/routers/router.js).
+Semua endpoint auth, user, property, dan upload sudah aktif di [app/routers/router.js](../app/routers/router.js).
 
 | Method | Endpoint | Auth | Status |
 | --- | --- | --- | --- |
@@ -29,6 +30,12 @@ Semua endpoint auth, user, dan upload sudah aktif di [app/routers/router.js](../
 | POST | [`/user/update-photo`](user.md#post-userupdate-photo) | Ya | ✅ Aktif |
 | POST | [`/user/update-role`](user.md#post-userupdate-role) | Ya | ✅ Aktif |
 | DELETE | [`/user/delete`](user.md#delete-userdelete) | Ya | ✅ Aktif |
+| POST | [`/property`](property.md#post-property) | Ya | ✅ Aktif |
+| GET | [`/property/mine`](property.md#get-propertymine) | Ya | ✅ Aktif |
+| GET | [`/property/:id`](property.md#get-propertyid) | Ya | ✅ Aktif |
+| POST | [`/property/:id/update`](property.md#post-propertyidupdate) | Ya | ✅ Aktif |
+| POST | [`/property/:id/status`](property.md#post-propertyidstatus) | Ya | ✅ Aktif |
+| DELETE | [`/property/:id`](property.md#delete-propertyid) | Ya | ✅ Aktif |
 | POST | [`/upload/signature`](upload.md#post-uploadsignature) | Ya | ✅ Aktif |
 
 Route untuk post dan comment masih dikomentari di router. Controller post dan comment sudah dihapus dari repo (bisa dikembalikan dari git history), jadi belum didokumentasikan di sini.
