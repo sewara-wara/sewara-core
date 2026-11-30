@@ -20,7 +20,10 @@ const getCredentials = () => {
     } = process.env;
 
     if (!cloudName || !apiKey || !apiSecret) {
-        throw new Error('Konfigurasi Cloudinary belum lengkap');
+        // statusCode diisi supaya pesan ini tetap terlihat di production
+        const error = new Error('Konfigurasi Cloudinary belum lengkap');
+        error.statusCode = 500;
+        throw error;
     }
 
     return { cloudName, apiKey, apiSecret };

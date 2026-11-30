@@ -100,19 +100,43 @@ Error berikut bisa muncul di endpoint mana pun yang relevan:
 | HTTP | Kapan | `message` |
 | --- | --- | --- |
 | 400 | Header `x-access-token` tidak dikirim | `No token provided!` |
-| 401 | Token tidak valid / kedaluwarsa | `Unauthorized!` |
+| 400 | Body bukan JSON yang valid | `Format data tidak valid. Kirim body dalam format JSON.` |
+| 401 | Token tidak valid / kedaluwarsa, **atau akun sudah dihapus** | `Unauthorized!` |
 | 404 | Route tidak ada | `Route tidak ditemukan` |
+| 409 | Data unik bentrok (misalnya email) | `Data sudah terdaftar.` atau pesan spesifik endpoint |
+| 413 | Body terlalu besar | `Data yang dikirim terlalu besar.` |
 | 429 | Kena rate limit | Lihat [Rate limit](#rate-limit) |
-| 500 | Kesalahan server / database | `Internal Server Error` atau pesan error terkait |
+| 500 | Kesalahan server / database yang tidak terduga | Di production: `Terjadi kesalahan pada server. Silakan coba lagi.` (detail hanya di log server) |
+| 503 | Mode maintenance aktif | Lihat [Maintenance](#maintenance) |
+
+**Arti 401 di semua endpoint:** sesi tidak berlaku lagi. Client sebaiknya menghapus token dan mengarahkan user ke halaman login. Kesalahan input (misalnya kata sandi lama salah) memakai 400, bukan 401. Pengecualian: `POST /login` membalas 401 untuk `Password salah`.
 
 ### Rate limit
 
-Dihitung per IP.
+Dihitung per IP client (header `x-nf-client-connection-ip` dari Netlify). Limiter OTP dihitung per IP + email.
 
 | Limiter | Dipakai di | Batas | `message` saat terlampaui |
 | --- | --- | --- | --- |
 | `authLimiter` | `/login` | 10 request / 15 menit | `Terlalu banyak percobaan login. Coba lagi nanti.` |
+| `otpVerifyLimiter` | `/verify-email` | 10 request / 15 menit | `Terlalu banyak percobaan kode OTP. Coba lagi dalam 15 menit.` |
+| `otpResendLimiter` | `/resend-otp` | 3 request / 15 menit | `Terlalu sering meminta kode OTP. Coba lagi dalam 15 menit.` |
 | `getLimiter` | `GET /user` | 20 request / menit | `Terlalu banyak permintaan. Coba lagi nanti.` |
+
+Response 429 menyertakan header standar `RateLimit-*` (sisa kuota & waktu reset).
+
+### Maintenance
+
+Set env `MAINTENANCE_MODE=true` di Netlify lalu redeploy untuk menutup API sementara. Semua endpoint membalas:
+
+```json
+{
+  "code": 503,
+  "message": "Server sedang dalam perbaikan. Silakan coba beberapa saat lagi.",
+  "maintenance": true
+}
+```
+
+Pesan bisa diganti lewat env `MAINTENANCE_MESSAGE`. Hapus / set `false` lalu redeploy untuk membuka kembali.
 
 ### Objek `user`
 

@@ -100,6 +100,8 @@ Mendaftarkan akun baru. Setelah berhasil, kode OTP 6 digit dikirim ke email user
 | HTTP | Kapan | `message` |
 | --- | --- | --- |
 | 400 | Ada field yang kosong | `Semua field wajib diisi` |
+| 400 | Format email salah | `Format email tidak valid` |
+| 400 | Password kurang dari 6 karakter | `Kata sandi minimal 6 karakter` |
 | 400 | `role` selain `seeker` atau `owner` | `Role harus seeker atau owner` |
 | 400 | `phone` bukan nomor HP Indonesia | `Nomor HP tidak valid` |
 | 409 | Email sudah terdaftar | `Email sudah terdaftar` |
@@ -111,7 +113,7 @@ Kalau terjadi **500 `Gagal mengirim OTP`**, akun sebenarnya **sudah tersimpan**.
 
 ## `POST /verify-email`
 
-✅ Aktif
+✅ Aktif · Rate limit: `otpVerifyLimiter` (10 / 15 menit per IP + email)
 
 Memverifikasi email dengan kode OTP.
 
@@ -158,7 +160,7 @@ Memverifikasi email dengan kode OTP.
 
 ## `POST /resend-otp`
 
-✅ Aktif
+✅ Aktif · Rate limit: `otpResendLimiter` (3 / 15 menit per IP + email)
 
 Mengirim ulang kode OTP ke email user yang belum terverifikasi.
 

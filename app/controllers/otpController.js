@@ -32,7 +32,7 @@ exports.sendOtp = async (userId, email) => {
         await transporter.sendMail(mailOptions);
     } catch (error) {
         console.error(error);
-        throw new Error('Gagal mengirim OTP');
+        throw errorResponse('Gagal mengirim OTP', statusCode.internal_server_error);
     }
 };
 

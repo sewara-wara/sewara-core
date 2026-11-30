@@ -1,4 +1,8 @@
 exports.USER_ROLES = ['seeker', 'owner'];
+exports.MIN_PASSWORD_LENGTH = 6;
+
+exports.isValidEmail = (email) =>
+    typeof email === 'string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim());
 
 // Normalizes Indonesian mobile numbers (08xx, +628xx, 628xx, with spaces/dashes) to 628xx.
 // Returns null when the input is not a valid Indonesian mobile number.

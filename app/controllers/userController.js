@@ -2,7 +2,7 @@ const db = require('../config/dbConfig.js');
 const statusCode = require('../config/statusCode.js');
 const bcrypt = require("bcryptjs");
 const { errorResponse } = require('../helpers/errorHelper.js');
-const { sanitizeUser, USER_ROLES, normalizePhone } = require('../helpers/userHelper');
+const { sanitizeUser, USER_ROLES, normalizePhone, isValidEmail, MIN_PASSWORD_LENGTH } = require('../helpers/userHelper');
 const { isOwnProfilePhotoUrl } = require('../helpers/cloudinaryHelper.js');
 
 exports.getUser = async (req, res, next) => {
@@ -60,6 +60,18 @@ exports.updateUser = async (req, res, next) => {
             return next(errorResponse('Nama dan email wajib diisi', statusCode.bad_request));
         }
 
+        if (!isValidEmail(email)) {
+            return next(errorResponse('Format email tidak valid', statusCode.bad_request));
+        }
+
+        const [emailOwners] = await db.query(
+            'SELECT id FROM users WHERE email = ? AND id <> ?',
+            [email, id]
+        );
+        if (emailOwners.length > 0) {
+            return next(errorResponse('Email sudah digunakan akun lain', statusCode.conflict));
+        }
+
         const fields = ['name = ?', 'email = ?'];
         const values = [name, email];
 
@@ -103,6 +115,10 @@ exports.updatePassword = async (req, res, next) => {
         if (!old_password || !new_password) {
             return next(errorResponse('Kata sandi lama dan kata sandi baru wajib diisi', statusCode.bad_request));
         }
+
+        if (String(new_password).length < MIN_PASSWORD_LENGTH) {
+            return next(errorResponse(`Kata sandi baru minimal ${MIN_PASSWORD_LENGTH} karakter`, statusCode.bad_request));
+        }
         
         const [users] = await db.query('SELECT password FROM users WHERE id = ?', [id]);
         if (users.length === 0) {
@@ -114,7 +130,7 @@ exports.updatePassword = async (req, res, next) => {
         
         const isMatch = await bcrypt.compare(old_password, user.password);
         if (!isMatch) {
-            return next(errorResponse('Kata sandi lama tidak cocok', statusCode.unauthorized));
+            return next(errorResponse('Kata sandi lama tidak cocok', statusCode.bad_request));
         }
 
         const hashedNewPassword = await bcrypt.hash(new_password, 10);
