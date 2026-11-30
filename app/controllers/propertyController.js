@@ -19,7 +19,7 @@ const findWithOwner = async (id) => {
         `SELECT p.*, u.name AS owner_name, u.phone AS owner_phone
          FROM properties p
          JOIN users u ON u.id = p.user_id
-         WHERE p.id = ? AND u.status = 1`,
+         WHERE p.id = ? AND p.deleted_at IS NULL AND u.status = 1`,
         [id]
     );
     return rows[0];
@@ -80,7 +80,7 @@ exports.createProperty = asyncHandler(async (req, res, next) => {
 
 exports.getMyProperties = asyncHandler(async (req, res) => {
     const [rows] = await db.query(
-        'SELECT * FROM properties WHERE user_id = ? ORDER BY created_at DESC, id DESC',
+        'SELECT * FROM properties WHERE user_id = ? AND deleted_at IS NULL ORDER BY created_at DESC, id DESC',
         [req.id_user]
     );
 
@@ -139,7 +139,7 @@ exports.updatePropertyStatus = asyncHandler(async (req, res, next) => {
 
     if (status === 'available') {
         const [active] = await db.query(
-            "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' LIMIT 1",
+            "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' AND deleted_at IS NULL LIMIT 1",
             [property.id]
         );
         if (active.length > 0) {
@@ -165,7 +165,20 @@ exports.deleteProperty = asyncHandler(async (req, res, next) => {
     const property = await findOwned(req, next);
     if (!property) return;
 
-    await db.query('DELETE FROM properties WHERE id = ?', [property.id]);
+    // Properti yang masih disewa tidak boleh hilang dari daftar pemiliknya
+    const [active] = await db.query(
+        "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' AND deleted_at IS NULL LIMIT 1",
+        [property.id]
+    );
+    if (active.length > 0) {
+        return next(errorResponse('Properti ini masih punya penyewa aktif. Akhiri sewa dulu di menu Penyewa.', statusCode.conflict));
+    }
+
+    // Soft delete: data & riwayat penyewa tetap tersimpan
+    await db.query(
+        'UPDATE properties SET deleted_at = NOW(), updated_at = NOW() WHERE id = ?',
+        [property.id]
+    );
 
     res.status(statusCode.success).json({
         code: statusCode.success,

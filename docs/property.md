@@ -162,8 +162,13 @@ Menandai properti tersedia atau tersewa.
 
 ✅ Aktif · 🔒 Butuh `x-access-token`
 
-Menghapus properti secara permanen.
+Menghapus properti (**soft delete**): baris tetap di database dengan `deleted_at` terisi, tapi tidak lagi muncul di endpoint mana pun (`GET /property/mine`, detail, update, status, dan pilihan properti saat menambah penyewa membalas 404 / tidak menampilkannya). Riwayat penyewanya tetap tersimpan.
 
 **Response 200**: `message` `Properti berhasil dihapus.`
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 409 | Masih ada penyewa aktif | `Properti ini masih punya penyewa aktif. Akhiri sewa dulu di menu Penyewa.` |
+| 404 / 403 | Sama seperti update | |
 
 Foto di Cloudinary **tidak ikut terhapus**.
