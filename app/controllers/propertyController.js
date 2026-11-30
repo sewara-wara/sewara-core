@@ -137,6 +137,16 @@ exports.updatePropertyStatus = asyncHandler(async (req, res, next) => {
         return next(errorResponse('Status harus available atau rented', statusCode.bad_request));
     }
 
+    if (status === 'available') {
+        const [active] = await db.query(
+            "SELECT id FROM tenants WHERE property_id = ? AND status = 'active' LIMIT 1",
+            [property.id]
+        );
+        if (active.length > 0) {
+            return next(errorResponse('Akhiri sewa penyewa aktif dulu di menu Penyewa', statusCode.conflict));
+        }
+    }
+
     await db.query(
         'UPDATE properties SET status = ?, updated_at = NOW() WHERE id = ?',
         [status, property.id]

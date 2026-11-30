@@ -47,6 +47,13 @@ router.post('/property/:id/update', auth.verifyToken, property.updateProperty);
 router.post('/property/:id/status', auth.verifyToken, property.updatePropertyStatus);
 router.delete('/property/:id', auth.verifyToken, property.deleteProperty);
 
+const tenant = require('../controllers/tenantController.js');
+router.get('/tenant', auth.verifyToken, tenant.getTenants);
+router.post('/tenant', auth.verifyToken, tenant.createTenant);
+router.post('/tenant/:id/update', auth.verifyToken, tenant.updateTenant);
+router.post('/tenant/:id/end', auth.verifyToken, tenant.endTenant);
+router.delete('/tenant/:id', auth.verifyToken, tenant.deleteTenant);
+
 const uploadController = require('../controllers/uploadController.js');
 router.post('/upload/signature', auth.verifyToken, uploadController.getUploadSignature);
 
