@@ -35,6 +35,7 @@ Semua endpoint auth, user, property, saved, tenant, dan upload sudah aktif di [a
 | POST | [`/property`](property.md#post-property) | Ya | ✅ Aktif |
 | GET | [`/property/mine`](property.md#get-propertymine) | Ya | ✅ Aktif |
 | GET | [`/property`](property.md#get-property) | Opsional | ✅ Aktif |
+| GET | [`/property/cities`](property.md#get-propertycities) | Tidak | ✅ Aktif |
 | GET | [`/property/:id`](property.md#get-propertyid) | Opsional | ✅ Aktif |
 | POST | [`/property/:id/update`](property.md#post-propertyidupdate) | Ya | ✅ Aktif |
 | POST | [`/property/:id/status`](property.md#post-propertyidstatus) | Ya | ✅ Aktif |

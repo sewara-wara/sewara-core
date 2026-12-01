@@ -39,10 +39,11 @@ router.delete('/user/delete', auth.verifyToken, user.deleteUser);
 // router.delete('/api/comment/:commentId', auth.verifyToken, comment.deleteComment);
 
 const property = require('../controllers/propertyController.js');
-// `/property/mine` must stay above `/property/:id`
+// `/property/mine` and `/property/cities` must stay above `/property/:id`
 router.get('/property/mine', auth.verifyToken, property.getMyProperties);
 // Jelajah & detail bisa dibuka tanpa login (token opsional)
 router.get('/property', exploreLimiter, auth.optionalToken, property.getProperties);
+router.get('/property/cities', exploreLimiter, property.getCities);
 router.post('/property', auth.verifyToken, property.createProperty);
 router.get('/property/:id', exploreLimiter, auth.optionalToken, property.getPropertyDetail);
 router.post('/property/:id/update', auth.verifyToken, property.updateProperty);
