@@ -191,5 +191,10 @@ exports.sanitizeProperty = (row) => {
         };
     }
 
+    // Ada saat query di-join dengan saved_properties milik user yang login
+    if (row.is_saved !== undefined) {
+        property.is_saved = Boolean(Number(row.is_saved));
+    }
+
     return property;
 };

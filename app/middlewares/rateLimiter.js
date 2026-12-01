@@ -49,6 +49,13 @@ const getLimiter = limiter({
     message: 'Terlalu banyak permintaan.'
 });
 
+// Jelajah properti bisa diakses tamu; lebih longgar karena ada infinite scroll
+const exploreLimiter = limiter({
+    windowMs: 1 * 60 * 1000,
+    max: 60,
+    message: 'Terlalu banyak permintaan.'
+});
+
 const authLimiter = limiter({
     windowMs: 15 * 60 * 1000, // 15 menit
     max: 10,
@@ -74,6 +81,7 @@ const otpResendLimiter = limiter({
 module.exports = {
     formatWait,
     getLimiter,
+    exploreLimiter,
     authLimiter,
     otpVerifyLimiter,
     otpResendLimiter

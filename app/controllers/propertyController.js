@@ -5,7 +5,8 @@ const asyncHandler = require('../helpers/asyncHandler.js');
 const {
     validateProperty,
     sanitizeProperty,
-    PROPERTY_STATUSES
+    PROPERTY_STATUSES,
+    PROPERTY_TYPES
 } = require('../helpers/propertyHelper.js');
 
 const COLUMNS = [
@@ -14,13 +15,17 @@ const COLUMNS = [
     'min_rent_months', 'electricity_va', 'water_source', 'furnishing', 'description'
 ];
 
-const findWithOwner = async (id) => {
+// `userId` (optional): the viewer, to fill `is_saved`
+const findWithOwner = async (id, userId) => {
+    const saved = userId
+        ? ', EXISTS (SELECT 1 FROM saved_properties s WHERE s.property_id = p.id AND s.user_id = ?) AS is_saved'
+        : '';
     const [rows] = await db.query(
-        `SELECT p.*, u.name AS owner_name, u.phone AS owner_phone
+        `SELECT p.*, u.name AS owner_name, u.phone AS owner_phone${saved}
          FROM properties p
          JOIN users u ON u.id = p.user_id
          WHERE p.id = ? AND p.deleted_at IS NULL AND u.status = 1`,
-        [id]
+        userId ? [userId, id] : [id]
     );
     return rows[0];
 };
@@ -91,18 +96,82 @@ exports.getMyProperties = asyncHandler(async (req, res) => {
     });
 });
 
+// Explore (bisa dibuka tamu): listing yang masih tersedia, terbaru dulu.
+// Query: q, type, city_id, page, limit. Lihat docs/property.md.
+const DEFAULT_LIMIT = 20;
+const MAX_LIMIT = 50;
+
+exports.getProperties = asyncHandler(async (req, res, next) => {
+    const { type, city_id: cityId } = req.query;
+    const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
+    const page = Math.max(1, parseInt(req.query.page, 10) || 1);
+    const limit = Math.min(MAX_LIMIT, Math.max(1, parseInt(req.query.limit, 10) || DEFAULT_LIMIT));
+
+    const where = ["p.status = 'available'", 'p.deleted_at IS NULL', 'u.status = 1'];
+    const params = [];
+
+    if (type !== undefined && type !== '') {
+        if (!PROPERTY_TYPES.includes(type)) {
+            return next(errorResponse('Tipe properti harus house atau shophouse', statusCode.bad_request));
+        }
+        where.push('p.type = ?');
+        params.push(type);
+    }
+    if (cityId !== undefined && cityId !== '') {
+        if (!/^\d{4}$/.test(String(cityId))) {
+            return next(errorResponse('Kode kota tidak valid', statusCode.bad_request));
+        }
+        where.push('p.city_id = ?');
+        params.push(String(cityId));
+    }
+    if (q) {
+        if (q.length > 100) {
+            return next(errorResponse('Kata kunci maksimal 100 karakter', statusCode.bad_request));
+        }
+        const like = `%${q.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+        where.push('(p.title LIKE ? OR p.district LIKE ? OR p.city LIKE ? OR p.province LIKE ? OR p.address LIKE ?)');
+        params.push(like, like, like, like, like);
+    }
+
+    const saved = req.id_user
+        ? ', EXISTS (SELECT 1 FROM saved_properties s WHERE s.property_id = p.id AND s.user_id = ?) AS is_saved'
+        : '';
+
+    // Ambil 1 lebih banyak untuk tahu masih ada halaman berikutnya
+    const [rows] = await db.query(
+        `SELECT p.*${saved}
+         FROM properties p
+         JOIN users u ON u.id = p.user_id
+         WHERE ${where.join(' AND ')}
+         ORDER BY p.created_at DESC, p.id DESC
+         LIMIT ? OFFSET ?`,
+        [...(req.id_user ? [req.id_user] : []), ...params, limit + 1, (page - 1) * limit]
+    );
+
+    res.status(statusCode.success).json({
+        code: statusCode.success,
+        message: 'Mengambil properti berhasil.',
+        data: rows.slice(0, limit).map(sanitizeProperty),
+        meta: { page, limit, has_more: rows.length > limit }
+    });
+});
+
+// Bisa dibuka tamu. Nomor WhatsApp pemilik hanya dikirim ke user yang login.
 exports.getPropertyDetail = asyncHandler(async (req, res, next) => {
     const id = Number(req.params.id);
-    const property = Number.isInteger(id) ? await findWithOwner(id) : undefined;
+    const property = Number.isInteger(id) ? await findWithOwner(id, req.id_user) : undefined;
 
     if (!property) {
         return next(errorResponse('Properti tidak ditemukan', statusCode.not_found));
     }
 
+    const data = sanitizeProperty(property);
+    if (!req.id_user) data.owner.phone = null;
+
     res.status(statusCode.success).json({
         code: statusCode.success,
         message: 'Mengambil detail properti berhasil.',
-        data: sanitizeProperty(property)
+        data
     });
 });
 
