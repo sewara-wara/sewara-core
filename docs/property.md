@@ -1,6 +1,6 @@
 # Property
 
-Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`). Masa sewa minimal 6 bulan, jadi harga disimpan **per tahun**. Semua endpoint butuh header `x-access-token`.
+Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`). Masa sewa minimal 6 bulan, jadi harga disimpan **per tahun**. Semua endpoint butuh header `x-access-token`, kecuali [jelajah](#get-property) dan [detail](#get-propertyid) yang juga bisa dibuka tamu (token opsional).
 
 > Base URL, header `x-access-token`, format response, dan error umum ada di [README.md](README.md#informasi-umum).
 
@@ -33,7 +33,8 @@ Listing kontrakan milik pemilik: **rumah** (`house`) dan **ruko** (`shophouse`).
 | `furnishing` | string \| null | Opsional. `unfurnished`, `semi`, atau `furnished` |
 | `description` | string \| null | Opsional. Deskripsi bebas |
 | `status` | string | `available` (tersedia) atau `rented` (tersewa). Default `available` |
-| `owner` | object | Hanya di detail, create, update, dan status: `{ id, name, phone }` untuk tombol WhatsApp |
+| `owner` | object | Hanya di detail, create, update, dan status: `{ id, name, phone }` untuk tombol WhatsApp. Di detail, `phone` bernilai `null` kalau dibuka tamu |
+| `is_saved` | boolean | Hanya di jelajah, detail, dan [tersimpan](saved.md) saat user login: apakah user ini menyimpan properti tersebut |
 | `created_at`, `updated_at` | string (ISO 8601) | |
 
 Nama dan kode wilayah berasal dari [api-wilayah-indonesia](https://samsuddhuha.github.io/api-wilayah-indonesia/) (kode BPS). Kirim **nama dan kode** sekaligus: nama untuk ditampilkan, kode untuk filter. Properti yang dibuat sebelum migrasi `005` bisa punya `province`, `province_id`, `city_id`, dan `district_id` bernilai `null` sampai diubah.
@@ -114,15 +115,56 @@ Daftar properti milik user yang sedang login, terbaru dulu. Item tidak menyertak
 
 ---
 
-## `GET /property/:id`
+## `GET /property`
 
-✅ Aktif · 🔒 Butuh `x-access-token`
+✅ Aktif · 🔓 Token opsional · Rate limit 60 request / menit per IP
 
-Detail satu properti, termasuk `owner`. Bisa diakses semua user yang login.
+Jelajah listing untuk pencari: hanya properti `available` yang belum dihapus dan pemiliknya masih aktif, terbaru dulu. Tanpa `owner`.
+
+| Query | Keterangan |
+| --- | --- |
+| `q` | Opsional. Kata kunci (maks. 100 karakter), dicari di judul, kecamatan, kota, provinsi, dan alamat |
+| `type` | Opsional. `house` atau `shophouse` |
+| `city_id` | Opsional. Kode kab/kota 4 digit |
+| `page` | Opsional. Mulai dari `1` (default) |
+| `limit` | Opsional. Default `20`, maksimal `50` |
+
+Kalau token dikirim, setiap item punya `is_saved`. Token yang dikirim tapi tidak valid tetap dibalas **401** (`Unauthorized!`), jangan dikirim kalau user belum login.
+
+**Response 200**
+
+```json
+{
+  "code": 200,
+  "message": "Mengambil properti berhasil.",
+  "data": [ { "id": 7, "title": "Rumah 2 lantai dekat pasar", "is_saved": false } ],
+  "meta": { "page": 1, "limit": 20, "has_more": true }
+}
+```
+
+`data` berisi [objek `property`](#objek-property) (contoh di atas dipotong). Muat halaman berikutnya selama `has_more` bernilai `true`.
 
 | HTTP | Kapan | `message` |
 | --- | --- | --- |
-| 404 | ID tidak ada atau pemiliknya sudah menghapus akun | `Properti tidak ditemukan` |
+| 400 | `type` tidak dikenal | `Tipe properti harus house atau shophouse` |
+| 400 | `city_id` bukan 4 digit | `Kode kota tidak valid` |
+| 400 | `q` lebih dari 100 karakter | `Kata kunci maksimal 100 karakter` |
+
+---
+
+## `GET /property/:id`
+
+✅ Aktif · 🔓 Token opsional · Rate limit 60 request / menit per IP
+
+Detail satu properti, termasuk `owner`. Bisa dibuka siapa saja, termasuk properti yang sudah `rented`.
+
+- **Tamu** (tanpa token): `owner.phone` bernilai `null`. Minta user login dulu sebelum menghubungi pemilik.
+- **User login**: `owner.phone` terisi, dan ada `is_saved`.
+
+| HTTP | Kapan | `message` |
+| --- | --- | --- |
+| 404 | ID tidak ada, sudah dihapus, atau pemiliknya sudah menghapus akun | `Properti tidak ditemukan` |
+| 401 | Token dikirim tapi tidak valid | `Unauthorized!` |
 
 ---
 

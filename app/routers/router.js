@@ -1,7 +1,7 @@
 const express = require('express');
 const router = express.Router();
 const auth = require("../middlewares/auth.js");
-const { authLimiter, getLimiter, otpVerifyLimiter, otpResendLimiter } = require('../middlewares/rateLimiter');
+const { authLimiter, getLimiter, exploreLimiter, otpVerifyLimiter, otpResendLimiter } = require('../middlewares/rateLimiter');
 // const upload = require("../middleware/upload.js");
 
 // const version = require('../controllers/versionController.js');
@@ -41,11 +41,18 @@ router.delete('/user/delete', auth.verifyToken, user.deleteUser);
 const property = require('../controllers/propertyController.js');
 // `/property/mine` must stay above `/property/:id`
 router.get('/property/mine', auth.verifyToken, property.getMyProperties);
+// Jelajah & detail bisa dibuka tanpa login (token opsional)
+router.get('/property', exploreLimiter, auth.optionalToken, property.getProperties);
 router.post('/property', auth.verifyToken, property.createProperty);
-router.get('/property/:id', auth.verifyToken, property.getPropertyDetail);
+router.get('/property/:id', exploreLimiter, auth.optionalToken, property.getPropertyDetail);
 router.post('/property/:id/update', auth.verifyToken, property.updateProperty);
 router.post('/property/:id/status', auth.verifyToken, property.updatePropertyStatus);
 router.delete('/property/:id', auth.verifyToken, property.deleteProperty);
+
+const saved = require('../controllers/savedController.js');
+router.get('/saved', auth.verifyToken, saved.getSaved);
+router.post('/property/:id/save', auth.verifyToken, saved.saveProperty);
+router.delete('/property/:id/save', auth.verifyToken, saved.unsaveProperty);
 
 const tenant = require('../controllers/tenantController.js');
 router.get('/tenant', auth.verifyToken, tenant.getTenants);
