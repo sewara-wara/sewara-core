@@ -156,6 +156,35 @@ exports.getProperties = asyncHandler(async (req, res, next) => {
     });
 });
 
+// Kota yang punya listing tersedia, terbanyak dulu. Untuk pilihan kota di
+// halaman cari dan bagian "Kontrakan di <kota>" di Jelajahi.
+const MAX_CITIES = 20;
+
+exports.getCities = asyncHandler(async (req, res) => {
+    const [rows] = await db.query(
+        `SELECT p.city_id, p.city, p.province, COUNT(*) AS total
+         FROM properties p
+         JOIN users u ON u.id = p.user_id
+         WHERE p.status = 'available' AND p.deleted_at IS NULL AND u.status = 1
+           AND p.city_id IS NOT NULL
+         GROUP BY p.city_id, p.city, p.province
+         ORDER BY total DESC, p.city ASC
+         LIMIT ?`,
+        [MAX_CITIES]
+    );
+
+    res.status(statusCode.success).json({
+        code: statusCode.success,
+        message: 'Mengambil daftar kota berhasil.',
+        data: rows.map((row) => ({
+            city_id: row.city_id,
+            city: row.city,
+            province: row.province,
+            total: Number(row.total)
+        }))
+    });
+});
+
 // Bisa dibuka tamu. Nomor WhatsApp pemilik hanya dikirim ke user yang login.
 exports.getPropertyDetail = asyncHandler(async (req, res, next) => {
     const id = Number(req.params.id);

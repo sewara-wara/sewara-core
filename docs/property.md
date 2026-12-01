@@ -152,6 +152,24 @@ Kalau token dikirim, setiap item punya `is_saved`. Token yang dikirim tapi tidak
 
 ---
 
+## `GET /property/cities`
+
+✅ Aktif · 🔓 Tanpa token · Rate limit 60 request / menit per IP
+
+Kota yang punya listing tersedia (aturan sama dengan [`GET /property`](#get-property)), terbanyak dulu, maksimal 20. Dipakai untuk pilihan kota di halaman cari: kirim `city_id`-nya ke `GET /property`. Listing lama tanpa `city_id` tidak dihitung.
+
+```json
+{
+  "code": 200,
+  "message": "Mengambil daftar kota berhasil.",
+  "data": [
+    { "city_id": "3273", "city": "Kota Bandung", "province": "Jawa Barat", "total": 12 }
+  ]
+}
+```
+
+---
+
 ## `GET /property/:id`
 
 ✅ Aktif · 🔓 Token opsional · Rate limit 60 request / menit per IP
