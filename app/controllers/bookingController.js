@@ -15,7 +15,7 @@ const {
     buildWaUrl,
     formatWib
 } = require('../helpers/bookingHelper.js');
-const { pricesOf } = require('../helpers/listingHelper.js');
+const { pricesOf, CATEGORY_DETAILS } = require('../helpers/listingHelper.js');
 
 const toId = (value) => {
     const id = Number(value);
@@ -154,18 +154,19 @@ exports.createBooking = asyncHandler(async (req, res, next) => {
             throw errorResponse('Stok tidak cukup di rentang waktu tersebut', statusCode.conflict);
         }
 
+        // Category rules: deposit to snapshot, and minimum rental length (properties: 6, 12, or 24 months)
+        const { depositType, minHours } = await CATEGORY_DETAILS[listing.category].bookingRules(conn, listingId);
+        const durationHours = (range.endMs - range.startMs) / (60 * 60 * 1000);
+        if (durationHours < minHours) {
+            const message = listing.category === 'property'
+                ? `Minimal sewa ${minHours / 720} bulan`
+                : `Durasi sewa minimal ${minHours} jam`;
+            throw errorResponse(message, statusCode.bad_request);
+        }
+
         const estimated = estimate({ startMs: range.startMs, endMs: range.endMs, quantity, prices: pricesOf(listing) });
         if (!estimated) {
             throw errorResponse('Barang ini belum punya harga', statusCode.bad_request);
-        }
-
-        let depositType = 'none';
-        if (listing.category === 'item') {
-            const [detailRows] = await conn.query(
-                'SELECT deposit_type FROM item_details WHERE listing_id = ?',
-                [listingId]
-            );
-            depositType = detailRows[0]?.deposit_type ?? 'none';
         }
 
         const code = generateBookingCode();

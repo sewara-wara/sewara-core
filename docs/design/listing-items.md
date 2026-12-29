@@ -1,8 +1,8 @@
 # Desain: Listing Alat (Items)
 
-Status: **Diimplementasi (v1).** Migrasi 009–012, endpoint listing dan booking, serta dokumentasi di `docs/listing.md` dan `docs/booking.md`.
+Status: **Diimplementasi (v1), lalu diperluas.** Ini adalah keputusan awal. Kondisi terbaru ada di [alur aplikasi](flow.md) dan [skema database](../database/schema.md). Bagian 3 (skema), 7 (endpoint), dan 9 (rencana migrasi) di bawah sudah usang.
 
-Dokumen ini mendeskripsikan tabel dan aturan untuk menyewakan alat dan barang (kamera, kompor, scaffolding, dan sejenisnya) di Sewara. Properti (rumah dan ruko) belum diubah dan tetap memakai tabel yang sudah ada.
+Dokumen ini mendeskripsikan aturan untuk menyewakan alat dan barang (kamera, kompor, scaffolding, dan sejenisnya) di Sewara. Properti (rumah dan ruko) sekarang juga disimpan di tabel `listings`, dengan detail di `property_details`.
 
 Prinsip utama: **app dibuat sederhana.** Sewara hanya mempertemukan owner dan penyewa. Pembayaran, serah terima, dan keterlambatan diurus langsung di antara keduanya, lewat WhatsApp.
 

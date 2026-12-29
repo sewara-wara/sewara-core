@@ -61,7 +61,7 @@ Ajukan permintaan sewa. Stok ditahan sampai owner mengkonfirmasi atau 24 jam ber
 | --- | --- | --- |
 | `listing_id` | Ya | ID barang |
 | `quantity` | Tidak | Jumlah unit, default `1` |
-| `start_at`, `end_at` | Ya | ISO 8601. Durasi 1 jam sampai 365 hari |
+| `start_at`, `end_at` | Ya | ISO 8601. Durasi 1 jam sampai 3 tahun |
 | `terms_accepted`, `terms_version` | Ya | `true` dan `booking-v1` |
 
 ### Response

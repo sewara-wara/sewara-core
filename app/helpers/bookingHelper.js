@@ -4,17 +4,18 @@ exports.BOOKING_TERMS_VERSION = 'booking-v1';
 exports.PENDING_TTL_HOURS = 24;
 exports.MAX_PENDING_PER_USER = 3;
 exports.MIN_DURATION_HOURS = 1;
-exports.MAX_DURATION_HOURS = 365 * 24;
+// Longest period a single booking can cover. Properties are rented for years.
+exports.MAX_DURATION_HOURS = 3 * 365 * 24;
 
 const HOUR_MS = 60 * 60 * 1000;
 
-// Hours in each price unit. A month is 30 days, a week is 7 days.
-const UNIT_HOURS = { hour: 1, day: 24, week: 168, month: 720 };
+// Hours in each price unit. A month is 30 days, a week is 7 days, a year is 365 days.
+const UNIT_HOURS = { hour: 1, day: 24, week: 168, month: 720, year: 8760 };
 // Order used to break ties: the smaller unit wins
-const UNIT_ORDER = ['hour', 'day', 'week', 'month'];
+const UNIT_ORDER = ['hour', 'day', 'week', 'month', 'year'];
 
 // Estimate for the renter. Each unit is rounded up, and the cheapest option wins.
-// Returns null when no price is set.
+// Returns null when no price is set. Multiplication uses BigInt, so large values stay exact.
 exports.estimate = ({ startMs, endMs, quantity, prices }) => {
     const durationMs = endMs - startMs;
     let best = null;
@@ -24,13 +25,20 @@ exports.estimate = ({ startMs, endMs, quantity, prices }) => {
         if (!price) continue;
 
         const count = Math.ceil(durationMs / (UNIT_HOURS[unit] * HOUR_MS));
-        const total = price * count * quantity;
+        const total = BigInt(price) * BigInt(count) * BigInt(quantity);
 
-        if (!best || total < best.total) {
-            best = { unit, count, price, total };
+        if (!best || total < best.totalBig) {
+            best = { unit, count, price, totalBig: total };
         }
     }
-    return best;
+    if (!best) return null;
+
+    return {
+        unit: best.unit,
+        count: best.count,
+        price: best.price,
+        total: Number(best.totalBig)
+    };
 };
 
 // Date -> "YYYY-MM-DD HH:MM:SS" in UTC, the format stored in DATETIME columns
@@ -57,7 +65,7 @@ exports.parseRange = (startInput, endInput) => {
         return { error: 'Durasi sewa minimal 1 jam' };
     }
     if (durationHours > exports.MAX_DURATION_HOURS) {
-        return { error: 'Durasi sewa maksimal 365 hari' };
+        return { error: 'Durasi sewa maksimal 3 tahun' };
     }
 
     return {

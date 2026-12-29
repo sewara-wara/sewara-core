@@ -271,4 +271,4 @@ Menghapus akun user yang sedang login. Ini soft delete: data tetap di database d
 }
 ```
 
-Token yang sudah ada **tetap valid** setelah akun dihapus, karena middleware auth hanya memeriksa tanda tangan JWT. Client sebaiknya langsung membuang token setelah memanggil endpoint ini.
+Token yang sudah ada **langsung tidak berlaku** setelah akun dihapus. Middleware auth memeriksa status akun di database pada setiap request, dan akun dengan `status = 0` ditolak dengan `401 Unauthorized!`. Client tetap sebaiknya membuang token setelah memanggil endpoint ini.

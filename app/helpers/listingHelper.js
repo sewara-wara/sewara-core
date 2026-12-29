@@ -1,30 +1,41 @@
 const { isOwnListingPhotoUrl } = require('./cloudinaryHelper.js');
 
-exports.CATEGORIES = ['item'];
-exports.PRICE_UNITS = ['hour', 'day', 'week', 'month'];
+exports.CATEGORIES = ['item', 'property'];
+exports.PRICE_UNITS = ['hour', 'day', 'week', 'month', 'year'];
 exports.LISTING_STATUSES = ['active', 'inactive'];
 exports.TERMS_VERSION = 'listing-v1';
 exports.MAX_PHOTOS = 8;
-exports.MAX_PRICE = 1000000000; // 1 miliar per unit. Keeps estimates within safe integer range
+exports.MAX_PRICE = 1000000000; // 1 miliar per unit
 exports.MAX_STOCK = 1000;
 
 const PRICE_COLUMNS = {
     hour: 'price_hour',
     day: 'price_day',
     week: 'price_week',
-    month: 'price_month'
+    month: 'price_month',
+    year: 'price_year'
 };
-const PRICE_LABELS = { hour: 'jam', day: 'hari', week: 'minggu', month: 'bulan' };
+const PRICE_LABELS = { hour: 'jam', day: 'hari', week: 'minggu', month: 'bulan', year: 'tahun' };
 
 const ITEM_CONDITIONS = ['new', 'good', 'fair'];
 const DEPOSIT_TYPES = ['none', 'money', 'id_card'];
 const DELIVERY_OPTIONS = ['pickup', 'delivery', 'both'];
+const PROPERTY_TYPES = ['house', 'shophouse'];
+const VEHICLE_ACCESS = ['motorcycle', 'car'];
+const WATER_SOURCES = ['pdam', 'well'];
+const FURNISHINGS = ['unfurnished', 'semi', 'furnished'];
+const MIN_RENT_MONTHS = [6, 12, 24];
 
 const isBlank = (value) => value === undefined || value === null || String(value).trim() === '';
 
 const toInt = (value) => {
     const number = Number(value);
     return Number.isInteger(number) ? number : NaN;
+};
+
+const intInRange = (value, min, max) => {
+    const number = toInt(value);
+    return number >= min && number <= max ? number : null;
 };
 
 const optionalText = (value, max) => {
@@ -45,8 +56,7 @@ const parsePhotos = (photos) => {
 
 const numberOrNull = (value) => (value === null || value === undefined ? null : Number(value));
 
-// Validates the common listing fields. Create and update send the full body.
-// Returns { error } or { values } with DB column names.
+// Common fields for every category. Returns { error } or { values } with DB column names.
 exports.validateListing = (body, userId) => {
     const b = body || {};
 
@@ -68,7 +78,7 @@ exports.validateListing = (body, userId) => {
 
     const values = { title, description: description.value, photos: JSON.stringify(photos) };
 
-    // Per unit price is optional, but at least one must be set
+    // Each unit price is optional, but at least one must be set
     const prices = {};
     for (const unit of exports.PRICE_UNITS) {
         const raw = b[PRICE_COLUMNS[unit]];
@@ -83,7 +93,7 @@ exports.validateListing = (body, userId) => {
         prices[unit] = number;
     }
     if (Object.values(prices).every((price) => price === null)) {
-        return { error: 'Isi minimal satu harga: per jam, harian, mingguan, atau bulanan' };
+        return { error: 'Isi minimal satu harga: per jam, harian, mingguan, bulanan, atau tahunan' };
     }
     for (const unit of exports.PRICE_UNITS) {
         values[PRICE_COLUMNS[unit]] = prices[unit];
@@ -119,7 +129,6 @@ exports.validateListing = (body, userId) => {
     return { values };
 };
 
-// Details for category "item"
 const validateItemDetails = (details) => {
     const d = details || {};
 
@@ -164,6 +173,71 @@ const validateItemDetails = (details) => {
     };
 };
 
+const validatePropertyDetails = (details) => {
+    const d = details || {};
+
+    if (!PROPERTY_TYPES.includes(d.type)) {
+        return { error: 'Tipe properti harus house atau shophouse' };
+    }
+    const buildingArea = intInRange(d.building_area, 1, 65535);
+    if (buildingArea === null) return { error: 'Luas bangunan tidak valid' };
+
+    const floors = isBlank(d.floors) ? 1 : intInRange(d.floors, 1, 20);
+    if (floors === null) return { error: 'Jumlah lantai tidak valid' };
+
+    const bedrooms = isBlank(d.bedrooms) ? 0 : intInRange(d.bedrooms, 0, 50);
+    const bathrooms = isBlank(d.bathrooms) ? 0 : intInRange(d.bathrooms, 0, 50);
+    if (bedrooms === null || bathrooms === null) return { error: 'Jumlah kamar tidak valid' };
+
+    if (!VEHICLE_ACCESS.includes(d.vehicle_access)) {
+        return { error: 'Akses kendaraan harus motorcycle atau car' };
+    }
+
+    const latitude = Number(d.latitude);
+    const longitude = Number(d.longitude);
+    if (isBlank(d.latitude) || isBlank(d.longitude) ||
+        !(latitude >= -90 && latitude <= 90) || !(longitude >= -180 && longitude <= 180)) {
+        return { error: 'Titik lokasi wajib dipilih' };
+    }
+
+    const minRentMonths = isBlank(d.min_rent_months) ? 6 : toInt(d.min_rent_months);
+    if (!MIN_RENT_MONTHS.includes(minRentMonths)) {
+        return { error: 'Minimal sewa harus 6, 12, atau 24 bulan' };
+    }
+
+    const electricityVa = isBlank(d.electricity_va) ? null : intInRange(d.electricity_va, 1, 16777215);
+    if (electricityVa === null && !isBlank(d.electricity_va)) {
+        return { error: 'Daya listrik tidak valid' };
+    }
+
+    const waterSource = isBlank(d.water_source) ? null : d.water_source;
+    if (waterSource !== null && !WATER_SOURCES.includes(waterSource)) {
+        return { error: 'Sumber air harus pdam atau well' };
+    }
+
+    const furnishing = isBlank(d.furnishing) ? null : d.furnishing;
+    if (furnishing !== null && !FURNISHINGS.includes(furnishing)) {
+        return { error: 'Perabot harus unfurnished, semi, atau furnished' };
+    }
+
+    return {
+        values: {
+            type: d.type,
+            building_area: buildingArea,
+            floors,
+            bedrooms,
+            bathrooms,
+            vehicle_access: d.vehicle_access,
+            latitude,
+            longitude,
+            min_rent_months: minRentMonths,
+            electricity_va: electricityVa,
+            water_source: waterSource,
+            furnishing
+        }
+    };
+};
+
 const sanitizeItemDetails = (row) => ({
     brand: row.brand,
     model: row.model,
@@ -174,13 +248,54 @@ const sanitizeItemDetails = (row) => ({
     notes: row.notes
 });
 
-// Registry of category-specific detail tables. Adding a category = adding an entry here.
+const sanitizePropertyDetails = (row) => ({
+    type: row.type,
+    building_area: row.building_area,
+    floors: row.floors,
+    bedrooms: row.bedrooms,
+    bathrooms: row.bathrooms,
+    vehicle_access: row.vehicle_access,
+    latitude: Number(row.latitude),
+    longitude: Number(row.longitude),
+    min_rent_months: row.min_rent_months,
+    electricity_va: row.electricity_va,
+    water_source: row.water_source,
+    furnishing: row.furnishing
+});
+
+// Registry of categories. Each entry describes what is stored in its detail table
+// and what extra rules apply. Adding a category means adding an entry here.
 exports.CATEGORY_DETAILS = {
     item: {
         table: 'item_details',
         columns: ['brand', 'model', 'item_condition', 'deposit_type', 'deposit_amount', 'delivery', 'notes'],
         validate: validateItemDetails,
-        sanitize: sanitizeItemDetails
+        sanitize: sanitizeItemDetails,
+        // Extra rules applied to the common values
+        checkCommon: () => null,
+        // Read by booking: deposit and minimum rental length
+        bookingRules: async (conn, listingId) => {
+            const [rows] = await conn.query('SELECT deposit_type FROM item_details WHERE listing_id = ?', [listingId]);
+            return { depositType: rows[0]?.deposit_type ?? 'none', minHours: 1 };
+        }
+    },
+    property: {
+        table: 'property_details',
+        columns: ['type', 'building_area', 'floors', 'bedrooms', 'bathrooms', 'vehicle_access', 'latitude', 'longitude',
+            'min_rent_months', 'electricity_va', 'water_source', 'furnishing'],
+        validate: validatePropertyDetails,
+        sanitize: sanitizePropertyDetails,
+        // A property is one unit, and is rented yearly, so price_year is required
+        checkCommon: (values) => {
+            if (values.price_year === null) return 'Harga sewa per tahun wajib diisi';
+            if (values.stock !== 1) return 'Properti hanya bisa disewa satu unit';
+            return null;
+        },
+        bookingRules: async (conn, listingId) => {
+            const [rows] = await conn.query('SELECT min_rent_months FROM property_details WHERE listing_id = ?', [listingId]);
+            // Month = 30 days, so minimum hours = months x 30 x 24
+            return { depositType: 'none', minHours: (rows[0]?.min_rent_months ?? 6) * 30 * 24 };
+        }
     }
 };
 
@@ -188,10 +303,11 @@ exports.pricesOf = (row) => ({
     hour: numberOrNull(row.price_hour),
     day: numberOrNull(row.price_day),
     week: numberOrNull(row.price_week),
-    month: numberOrNull(row.price_month)
+    month: numberOrNull(row.price_month),
+    year: numberOrNull(row.price_year)
 });
 
-// Shape returned by the API. Owner phone and bank details are never included here.
+// Shape returned by the API. Owner phone and bank details are never included.
 exports.sanitizeListing = (row, details) => {
     const listing = {
         id: row.id,
@@ -219,6 +335,9 @@ exports.sanitizeListing = (row, details) => {
 
     if (row.owner_name !== undefined) {
         listing.owner = { id: row.user_id, name: row.owner_name };
+    }
+    if (row.is_saved !== undefined) {
+        listing.is_saved = Boolean(Number(row.is_saved));
     }
 
     return listing;

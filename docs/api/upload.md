@@ -14,8 +14,8 @@ Foto diupload langsung dari aplikasi ke Cloudinary, tidak lewat API. API hanya m
 ## Alur upload foto properti
 
 1. Kecilkan foto di aplikasi (lebar sekitar 1600 px).
-2. Untuk **setiap** foto, panggil [`POST /upload/signature`](#post-uploadsignature) dengan `type: "property"`, lalu upload ke `upload_url`.
-3. Kumpulkan semua `secure_url` sesuai urutan tampil, lalu kirim sebagai `photos` ke [`POST /property`](property.md#post-property) atau [`POST /property/:id/update`](property.md#post-propertyidupdate).
+2. Untuk **setiap** foto, panggil [`POST /upload/signature`](#post-uploadsignature) dengan `type: "listing"`, lalu upload ke `upload_url`.
+3. Kumpulkan semua `secure_url` sesuai urutan tampil, lalu kirim sebagai `photos` ke [`POST /item`](item.md#post-item) atau [`POST /property`](property.md#post-property) (lalu ke endpoint `update` masing-masing).
 
 ## `POST /upload/signature`
 
@@ -26,14 +26,14 @@ Membuat signature untuk satu kali proses upload (satu foto).
 | `type` | `public_id` | Keterangan |
 | --- | --- | --- |
 | `profile` | `profiles/user_<id>` | Lokasi tetap, foto baru otomatis menimpa foto lama. Lebar maksimal 800 px |
-| `property` | `properties/user_<id>/<16 karakter acak>` | Lokasi baru setiap foto, tidak saling menimpa. Lebar maksimal 1600 px |
+
 | `listing` | `listings/user_<id>/<16 karakter acak>` | Foto barang (listing). Lokasi baru setiap foto. Lebar maksimal 1600 px |
 
 **Body**
 
 | Field | Tipe | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| `type` | string | Ya | `profile`, `property`, atau `listing` |
+| `type` | string | Ya | `profile` atau `listing` |
 
 ```json
 {

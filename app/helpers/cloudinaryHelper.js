@@ -30,7 +30,6 @@ const getCredentials = () => {
 };
 
 const profilePublicId = (userId) => `profiles/user_${userId}`;
-const propertyFolder = (userId) => `properties/user_${userId}`;
 const listingFolder = (userId) => `listings/user_${userId}`;
 
 const buildUploadParams = (params) => {
@@ -74,16 +73,8 @@ exports.createProfileUploadParams = (userId) => buildUploadParams({
     transformation: 'c_limit,w_800'
 });
 
-// One signature per listing photo. Each photo gets a random public_id inside the
-// owner's folder, so photos never overwrite each other.
-exports.createPropertyUploadParams = (userId) => buildUploadParams({
-    allowed_formats: ALLOWED_FORMATS,
-    public_id: `${propertyFolder(userId)}/${crypto.randomBytes(8).toString('hex')}`,
-    timestamp: Math.floor(Date.now() / 1000),
-    transformation: 'c_limit,w_1600'
-});
-
-// One signature per rental listing photo, in the owner's listings folder
+// One signature per listing photo (items and properties). Each photo gets a random
+// public_id inside the owner's folder, so photos never overwrite each other.
 exports.createListingUploadParams = (userId) => buildUploadParams({
     allowed_formats: ALLOWED_FORMATS,
     public_id: `${listingFolder(userId)}/${crypto.randomBytes(8).toString('hex')}`,
@@ -96,13 +87,6 @@ exports.isOwnListingPhotoUrl = (url, userId) => {
     const path = deliveryPath(url);
     return path !== null &&
         new RegExp(`^${listingFolder(userId)}/[a-f0-9]{16}\\.(jpg|jpeg|png|webp)$`).test(path);
-};
-
-// Accepts only an untransformed delivery URL of a listing photo in this user's folder
-exports.isOwnPropertyPhotoUrl = (url, userId) => {
-    const path = deliveryPath(url);
-    return path !== null &&
-        new RegExp(`^${propertyFolder(userId)}/[a-f0-9]{16}\\.(jpg|jpeg|png|webp)$`).test(path);
 };
 
 // Accepts only an untransformed delivery URL of this user's own photo on our account
