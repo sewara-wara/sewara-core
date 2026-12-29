@@ -65,4 +65,24 @@ router.delete('/tenant/:id', auth.verifyToken, tenant.deleteTenant);
 const uploadController = require('../controllers/uploadController.js');
 router.post('/upload/signature', auth.verifyToken, uploadController.getUploadSignature);
 
+// Barang (listing). `/listing/mine` must stay above `/listing/:id`
+const listing = require('../controllers/listingController.js');
+router.get('/listing', exploreLimiter, listing.getListings);
+router.get('/listing/mine', auth.verifyToken, listing.getMyListings);
+router.post('/listing', auth.verifyToken, listing.createListing);
+router.get('/listing/:id/availability', exploreLimiter, listing.getAvailability);
+router.get('/listing/:id', exploreLimiter, auth.optionalToken, listing.getListing);
+router.post('/listing/:id/update', auth.verifyToken, listing.updateListing);
+router.post('/listing/:id/status', auth.verifyToken, listing.updateListingStatus);
+router.delete('/listing/:id', auth.verifyToken, listing.deleteListing);
+
+// Booking (permintaan sewa)
+const booking = require('../controllers/bookingController.js');
+router.post('/booking', auth.verifyToken, booking.createBooking);
+router.get('/booking/mine', auth.verifyToken, booking.getMyBookings);
+router.get('/booking/incoming', auth.verifyToken, booking.getIncomingBookings);
+router.post('/booking/:id/confirm', auth.verifyToken, booking.confirmBooking);
+router.post('/booking/:id/cancel', auth.verifyToken, booking.cancelBooking);
+router.post('/booking/:id/complete', auth.verifyToken, booking.completeBooking);
+
 module.exports = router;

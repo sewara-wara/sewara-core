@@ -27,12 +27,13 @@ Membuat signature untuk satu kali proses upload (satu foto).
 | --- | --- | --- |
 | `profile` | `profiles/user_<id>` | Lokasi tetap, foto baru otomatis menimpa foto lama. Lebar maksimal 800 px |
 | `property` | `properties/user_<id>/<16 karakter acak>` | Lokasi baru setiap foto, tidak saling menimpa. Lebar maksimal 1600 px |
+| `listing` | `listings/user_<id>/<16 karakter acak>` | Foto barang (listing). Lokasi baru setiap foto. Lebar maksimal 1600 px |
 
 **Body**
 
 | Field | Tipe | Wajib | Keterangan |
 | --- | --- | --- | --- |
-| `type` | string | Ya | `profile` atau `property` |
+| `type` | string | Ya | `profile`, `property`, atau `listing` |
 
 ```json
 {

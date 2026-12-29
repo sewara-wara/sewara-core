@@ -11,6 +11,8 @@ Dokumentasi endpoint REST API Sewara Core: payload yang dikirim dan bentuk respo
 | Property | [property.md](property.md) | Posting, daftar, detail, ubah, status, dan hapus properti (rumah / ruko) |
 | Saved | [saved.md](saved.md) | Simpan dan lihat properti tersimpan (favorit pencari) |
 | Tenant | [tenant.md](tenant.md) | Catat penyewa, perpanjang, akhiri sewa, dan hapus |
+| Listing | [listing.md](listing.md) | Pasang, ubah, dan cari barang yang disewakan (alat, kamera, dan sejenisnya) |
+| Booking | [booking.md](booking.md) | Ajukan sewa, konfirmasi owner, batalkan, dan tandai selesai |
 | Upload | [upload.md](upload.md) | Signature dan cara upload foto ke Cloudinary |
 
 Baca dulu [Informasi umum](#informasi-umum) di bawah (base URL, header auth, format response, error umum) sebelum masuk ke dokumen per fitur.
@@ -49,6 +51,20 @@ Semua endpoint auth, user, property, saved, tenant, dan upload sudah aktif di [a
 | POST | [`/tenant/:id/end`](tenant.md#post-tenantidend) | Ya | ✅ Aktif |
 | DELETE | [`/tenant/:id`](tenant.md#delete-tenantid) | Ya | ✅ Aktif |
 | POST | [`/upload/signature`](upload.md#post-uploadsignature) | Ya | ✅ Aktif |
+| GET | [`/listing`](listing.md#get-listing) | Tidak | ✅ Aktif |
+| GET | [`/listing/mine`](listing.md#get-listingmine) | Ya | ✅ Aktif |
+| POST | [`/listing`](listing.md#post-listing) | Ya | ✅ Aktif |
+| GET | [`/listing/:id`](listing.md#get-listingid) | Opsional | ✅ Aktif |
+| GET | [`/listing/:id/availability`](listing.md#get-listingidavailability) | Tidak | ✅ Aktif |
+| POST | [`/listing/:id/update`](listing.md#post-listingidupdate) | Ya | ✅ Aktif |
+| POST | [`/listing/:id/status`](listing.md#post-listingidstatus) | Ya | ✅ Aktif |
+| DELETE | [`/listing/:id`](listing.md#delete-listingid) | Ya | ✅ Aktif |
+| POST | [`/booking`](booking.md#post-booking) | Ya | ✅ Aktif |
+| GET | [`/booking/mine`](booking.md#get-bookingmine) | Ya | ✅ Aktif |
+| GET | [`/booking/incoming`](booking.md#get-bookingincoming) | Ya | ✅ Aktif |
+| POST | [`/booking/:id/confirm`](booking.md#post-bookingidconfirm) | Ya | ✅ Aktif |
+| POST | [`/booking/:id/cancel`](booking.md#post-bookingidcancel) | Ya | ✅ Aktif |
+| POST | [`/booking/:id/complete`](booking.md#post-bookingidcomplete) | Ya | ✅ Aktif |
 
 Route untuk post dan comment masih dikomentari di router. Controller post dan comment sudah dihapus dari repo (bisa dikembalikan dari git history), jadi belum didokumentasikan di sini.
 

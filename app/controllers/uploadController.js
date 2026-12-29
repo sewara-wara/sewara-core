@@ -3,12 +3,14 @@ const { errorResponse } = require('../helpers/errorHelper.js');
 const asyncHandler = require('../helpers/asyncHandler.js');
 const {
     createProfileUploadParams,
-    createPropertyUploadParams
+    createPropertyUploadParams,
+    createListingUploadParams
 } = require('../helpers/cloudinaryHelper.js');
 
 const UPLOAD_TYPES = {
     profile: createProfileUploadParams,
-    property: createPropertyUploadParams
+    property: createPropertyUploadParams,
+    listing: createListingUploadParams
 };
 
 exports.getUploadSignature = asyncHandler(async (req, res, next) => {

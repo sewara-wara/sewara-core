@@ -1,6 +1,6 @@
 # Desain: Listing Alat (Items)
 
-Status: **Draft. Migrasi 009–012 sudah dibuat, endpoint belum diimplementasi.**
+Status: **Diimplementasi (v1).** Migrasi 009–012, endpoint listing dan booking, serta dokumentasi di `docs/listing.md` dan `docs/booking.md`.
 
 Dokumen ini mendeskripsikan tabel dan aturan untuk menyewakan alat dan barang (kamera, kompor, scaffolding, dan sejenisnya) di Sewara. Properti (rumah dan ruko) belum diubah dan tetap memakai tabel yang sudah ada.
 
@@ -203,7 +203,7 @@ pending ──► confirmed ──► completed
 - **`cancelled`**: dibatalkan penyewa, owner, atau kedaluwarsa. Stok dilepas.
 - **`completed`**: owner menandai barang sudah kembali. Stok dilepas.
 
-Pengecekan 24 jam dilakukan dua cara: saat booking dibaca, dan lewat scheduled function di Netlify yang berjalan tiap 15 menit.
+Pengecekan 24 jam dilakukan saat booking baru dibuat, saat ketersediaan dicek, dan saat owner mencoba mengkonfirmasi. Scheduled function di Netlify untuk membersihkan booking kedaluwarsa **belum dibuat**, dan bisa ditambahkan nanti.
 
 ---
 
