@@ -3,12 +3,13 @@ const { errorResponse } = require('../helpers/errorHelper.js');
 const asyncHandler = require('../helpers/asyncHandler.js');
 const {
     createProfileUploadParams,
-    createPropertyUploadParams
+    createListingUploadParams
 } = require('../helpers/cloudinaryHelper.js');
 
+// Items and properties both upload photos as "listing"
 const UPLOAD_TYPES = {
     profile: createProfileUploadParams,
-    property: createPropertyUploadParams
+    listing: createListingUploadParams
 };
 
 exports.getUploadSignature = asyncHandler(async (req, res, next) => {
