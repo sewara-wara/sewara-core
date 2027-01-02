@@ -15,7 +15,7 @@ pending ──► confirmed ──► completed
 ```
 
 - **`pending`**: diajukan penyewa. Menahan stok. Owner diberi email. Otomatis `cancelled` setelah **24 jam** jika tidak dikonfirmasi.
-- **`confirmed`**: owner setuju. Menahan stok. Rekening owner tampil untuk penyewa.
+- **`confirmed`**: owner setuju. Menahan stok. Rekening owner tampil untuk penyewa, kalau owner sudah mengisinya.
 - **`cancelled`**: dibatalkan penyewa, owner, atau kedaluwarsa. Stok dilepas.
 - **`completed`**: owner menandai barang sudah kembali. Stok dilepas.
 
@@ -32,7 +32,7 @@ pending ──► confirmed ──► completed
 | `estimate` | object | `unit`, `count`, `price`, `total`, dan `note`. Perkiraan saja |
 | `deposit_type` | string | Salinan dari barang: `none`, `money`, atau `id_card` |
 | `owner` | object | `id` dan `name` pemilik |
-| `owner_bank` | object | Hanya untuk penyewa, dan hanya jika `confirmed` atau `completed`: `bank_name`, `bank_account_no`, `bank_account_name` |
+| `owner_bank` | object | Hanya untuk penyewa, dan hanya jika `confirmed` atau `completed` serta pemilik sudah mengisi rekening: `bank_name`, `bank_account_no`, `bank_account_name` |
 | `renter` | object | Hanya untuk owner: `name` dan `phone` penyewa |
 | `created_at` | string | Waktu diajukan, UTC |
 
@@ -113,7 +113,7 @@ Riwayat sewa milik penyewa, terbaru dulu.
 
 ### Response
 
-**200:** `data` berisi array objek `booking`. `owner_bank` muncul hanya untuk booking `confirmed` atau `completed`.
+**200:** `data` berisi array objek `booking`. `owner_bank` muncul hanya untuk booking `confirmed` atau `completed`, dan hanya jika pemilik sudah mengisi rekening.
 
 ---
 

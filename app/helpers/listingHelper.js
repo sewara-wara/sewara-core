@@ -17,9 +17,8 @@ const PRICE_COLUMNS = {
 };
 const PRICE_LABELS = { hour: 'jam', day: 'hari', week: 'minggu', month: 'bulan', year: 'tahun' };
 
-const ITEM_CONDITIONS = ['new', 'good', 'fair'];
 const DEPOSIT_TYPES = ['none', 'money', 'id_card'];
-const DELIVERY_OPTIONS = ['pickup', 'delivery', 'both'];
+const DELIVERY_OPTIONS = ['pickup', 'delivery'];
 const PROPERTY_TYPES = ['house', 'shophouse'];
 const VEHICLE_ACCESS = ['motorcycle', 'car'];
 const WATER_SOURCES = ['pdam', 'well'];
@@ -151,18 +150,20 @@ exports.validateListing = (body, userId) => {
 const validateItemDetails = (details) => {
     const d = details || {};
 
-    const brand = optionalText(d.brand, 100);
-    if (brand.error) return { error: `Merek: ${brand.error}` };
-    const model = optionalText(d.model, 100);
-    if (model.error) return { error: `Model: ${model.error}` };
     const notes = optionalText(d.notes, 1000);
     if (notes.error) return { error: `Catatan: ${notes.error}` };
 
-    if (!ITEM_CONDITIONS.includes(d.item_condition)) {
-        return { error: 'Kondisi barang harus new, good, atau fair' };
-    }
     if (!DELIVERY_OPTIONS.includes(d.delivery)) {
-        return { error: 'Pengambilan harus pickup, delivery, atau both' };
+        return { error: 'Serah terima harus pickup atau delivery' };
+    }
+    // Ongkir hanya untuk barang yang diantar. 0 berarti gratis.
+    let deliveryFee = null;
+    if (d.delivery === 'delivery') {
+        const fee = isBlank(d.delivery_fee) ? 0 : toInt(d.delivery_fee);
+        if (!(fee >= 0 && fee <= exports.MAX_PRICE)) {
+            return { error: 'Ongkos antar tidak valid' };
+        }
+        deliveryFee = fee;
     }
 
     const depositType = isBlank(d.deposit_type) ? 'none' : d.deposit_type;
@@ -181,12 +182,10 @@ const validateItemDetails = (details) => {
 
     return {
         values: {
-            brand: brand.value,
-            model: model.value,
-            item_condition: d.item_condition,
             deposit_type: depositType,
             deposit_amount: depositAmount,
             delivery: d.delivery,
+            delivery_fee: deliveryFee,
             notes: notes.value
         }
     };
@@ -258,12 +257,10 @@ const validatePropertyDetails = (details) => {
 };
 
 const sanitizeItemDetails = (row) => ({
-    brand: row.brand,
-    model: row.model,
-    item_condition: row.item_condition,
     deposit_type: row.deposit_type,
     deposit_amount: numberOrNull(row.deposit_amount),
     delivery: row.delivery,
+    delivery_fee: numberOrNull(row.delivery_fee),
     notes: row.notes
 });
 
@@ -287,7 +284,7 @@ const sanitizePropertyDetails = (row) => ({
 exports.CATEGORY_DETAILS = {
     item: {
         table: 'item_details',
-        columns: ['brand', 'model', 'item_condition', 'deposit_type', 'deposit_amount', 'delivery', 'notes'],
+        columns: ['deposit_type', 'deposit_amount', 'delivery', 'delivery_fee', 'notes'],
         validate: validateItemDetails,
         sanitize: sanitizeItemDetails,
         // Extra rules applied to the common values: every item must be pinned on the map

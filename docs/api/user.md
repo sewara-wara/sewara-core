@@ -211,52 +211,6 @@ Menyimpan foto profil user yang sedang login. Fotonya harus sudah diupload ke Cl
 
 ---
 
-## `POST /user/update-role`
-
-✅ Aktif · 🔒 Butuh `x-access-token`
-
-Mengganti tipe user yang sedang login, misalnya dari pencari menjadi pemilik.
-
-**Body**
-
-| Field | Tipe | Wajib | Keterangan |
-| --- | --- | --- | --- |
-| `role` | string | Ya | `seeker` (pencari) atau `owner` (pemilik) |
-
-```json
-{
-  "role": "owner"
-}
-```
-
-**Response 200**
-```json
-{
-  "code": 200,
-  "message": "Tipe user berhasil diperbarui.",
-  "data": {
-    "id": 12,
-    "name": "Budi",
-    "email": "budi@example.com",
-    "phone": "6281234567890",
-    "role": "owner",
-    "image_profile": null,
-    "is_verified": 1,
-    "created_at": "2026-08-27T09:00:00.000Z",
-    "updated_at": "2026-11-05T10:15:00.000Z"
-  }
-}
-```
-
-**Response error**
-
-| HTTP | Kapan | `message` |
-| --- | --- | --- |
-| 400 | `role` kosong atau selain `seeker` / `owner` | `Role harus seeker atau owner` |
-| 404 | User tidak ditemukan | `User tidak ditemukan` |
-
----
-
 ## `DELETE /user/delete`
 
 ✅ Aktif · 🔒 Butuh `x-access-token`
@@ -272,3 +226,34 @@ Menghapus akun user yang sedang login. Ini soft delete: data tetap di database d
 ```
 
 Token yang sudah ada **langsung tidak berlaku** setelah akun dihapus. Middleware auth memeriksa status akun di database pada setiap request, dan akun dengan `status = 0` ditolak dengan `401 Unauthorized!`. Client tetap sebaiknya membuang token setelah memanggil endpoint ini.
+
+
+---
+
+## POST /user/upgrade-owner
+
+Seeker naik menjadi pemilik barang. **Satu arah:** akun yang sudah `owner` tidak bisa kembali menjadi `seeker`, dan tidak bisa dipanggil dua kali.
+
+Header: `x-access-token` wajib.
+
+Body: kosong.
+
+**Syarat:** nomor WhatsApp (`phone`) sudah terisi. Isi dulu lewat [POST /user/update](#post-userupdate).
+
+**200:** `Akun berhasil menjadi pemilik barang.` dengan `data` berisi user (`role` = `owner`).
+
+**400:** `Lengkapi nomor WhatsApp sebelum menjadi pemilik barang`.
+
+**404:** `User tidak ditemukan`.
+
+**409:** `Akun ini sudah menjadi pemilik barang`.
+
+---
+
+## Role
+
+Role (`seeker` atau `owner`) hanya berubah lewat upgrade di atas, dan hanya satu arah. Tidak ada endpoint untuk menurunkan role.
+
+- Hanya pemilik yang bisa memasang barang. Pencari yang mencoba mendapat **403**: `Hanya pemilik barang yang bisa memasang barang`.
+- Pemilik wajib punya nomor WhatsApp. `POST /user/update` menolak mengosongkan `phone` untuk pemilik (**400**).
+- Pemilik yang ingin melihat aplikasi sebagai pencari memilih mode tampilan di app. Mode itu disimpan di perangkat dan tidak mengubah data di server.

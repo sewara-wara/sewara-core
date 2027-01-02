@@ -2,7 +2,7 @@
 
 Memposting, mengubah, dan menghapus properti yang disewakan: rumah dan ruko. Properti tersimpan sebagai [listing](listing.md) dengan `category` = `property`, dan data khususnya di tabel `property_details`.
 
-Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipakai akun dengan `role` = `owner`. Untuk membaca, mengubah status, dan cek ketersediaan, pakai [listing](listing.md).
+Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipakai akun yang sudah punya nomor WhatsApp. Untuk membaca, mengubah status, dan cek ketersediaan, pakai [listing](listing.md).
 
 > Base URL, header `x-access-token`, format response, dan error umum ada di [README.md](README.md#informasi-umum).
 
@@ -30,9 +30,9 @@ Properti disewa dengan masa minimal sewa (6, 12, atau 24 bulan). Sewa lebih pend
 
 ## POST /property
 
-**Auth:** wajib, `role` = `owner`.
+**Auth:** wajib. Syarat posting ada di bawah.
 
-Pasang properti baru. Syarat sama seperti [posting barang](item.md#post-item): nomor WhatsApp, rekening, dan persetujuan `listing-v1`.
+Pasang properti baru. Syarat sama seperti [posting barang](item.md#post-item): nomor WhatsApp dan persetujuan `listing-v1`.
 
 Aturan khusus properti:
 - `price_year` wajib diisi. Harga bulanan dan harian boleh ditambahkan.
@@ -96,7 +96,6 @@ Aturan khusus properti:
 
 **400:** field tidak valid, atau `Harga sewa per tahun wajib diisi`, `Properti hanya bisa disewa satu unit`, `Titik lokasi wajib dipilih`, `Minimal sewa harus 6, 12, atau 24 bulan`, serta pesan syarat posting yang sama dengan [barang](item.md#post-item).
 
-**403:** `Ubah akun ke mode pemilik untuk memposting properti`.
 
 ---
 

@@ -58,7 +58,8 @@ Hapus listing dilakukan sebagai **soft delete** (kolom `deleted_at`), jadi baris
 | `phone` | VARCHAR(20) | Ya | | Nomor WhatsApp, format 62xxx |
 | `image_profile` | TEXT | Ya | | URL foto profil Cloudinary |
 | `password` | VARCHAR(255) | Tidak | | Hash bcrypt |
-| `role` | ENUM('seeker','owner') | Tidak | `seeker` | Mode tampilan aplikasi (pencari atau pemilik). Tidak dipakai untuk izin di server |
+| `role` | ENUM('seeker','owner') | Tidak | `seeker` | Peran akun. Seeker bisa naik jadi owner satu arah lewat `POST /user/upgrade-owner`. Dipakai untuk izin pasang barang |
+| `owner_upgraded_at` | DATETIME | Ya | | Kapan seeker naik jadi owner. Null jika daftar langsung sebagai owner atau masih seeker |
 | `token` | VARCHAR(255) | Ya | | |
 | `fcm` | TEXT | Ya | | Token push notification |
 | `is_verified` | TINYINT(1) | Tidak | 0 | Sudah verifikasi email |
@@ -129,12 +130,10 @@ Satu baris untuk setiap listing `category` = `item`. PK sekaligus FK ke `listing
 | Kolom | Tipe | Null | Default | Keterangan |
 | --- | --- | --- | --- | --- |
 | `listing_id` | INT | Tidak | | PK, FK ke `listings.id` (cascade) |
-| `brand` | VARCHAR(100) | Ya | | Merek |
-| `model` | VARCHAR(100) | Ya | | |
-| `item_condition` | ENUM('new','good','fair') | Tidak | | Kondisi |
 | `deposit_type` | ENUM('none','money','id_card') | Tidak | none | Informasi untuk penyewa |
 | `deposit_amount` | BIGINT UNSIGNED | Ya | | Wajib jika `deposit_type` = `money` |
-| `delivery` | ENUM('pickup','delivery','both') | Tidak | | |
+| `delivery` | ENUM('pickup','delivery') | Tidak | | Ambil sendiri atau diantar |
+| `delivery_fee` | BIGINT UNSIGNED | Ya | | Ongkos antar. Wajib jika `delivery` = `delivery`, 0 berarti gratis. Null jika `pickup` |
 | `notes` | TEXT | Ya | | |
 
 ---

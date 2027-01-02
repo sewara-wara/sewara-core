@@ -38,7 +38,7 @@ const SELECT_BOOKING = `SELECT b.id, b.code, b.listing_id, b.user_id, b.quantity
 
 const OWNER_BANK_STATUSES = ['confirmed', 'completed'];
 
-// Renter sees the owner's bank once the booking is confirmed.
+// Renter sees the owner's bank once the booking is confirmed, if the owner filled it in.
 // Owner sees the renter's name and phone, to contact them.
 const toView = (row, viewerId) => {
     const view = {
@@ -61,7 +61,8 @@ const toView = (row, viewerId) => {
         created_at: row.created_at
     };
 
-    if (viewerId === row.user_id && OWNER_BANK_STATUSES.includes(row.status)) {
+    // Bank is optional for owners. If they have not filled it in, the renter gets the number via WhatsApp.
+    if (viewerId === row.user_id && OWNER_BANK_STATUSES.includes(row.status) && row.bank_name && row.bank_account_no && row.bank_account_name) {
         view.owner_bank = {
             bank_name: row.bank_name,
             bank_account_no: row.bank_account_no,
