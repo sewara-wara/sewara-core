@@ -2,7 +2,7 @@ const db = require('../config/dbConfig.js');
 const statusCode = require('../config/statusCode.js');
 const bcrypt = require("bcryptjs");
 const { errorResponse } = require('../helpers/errorHelper.js');
-const { sanitizeUser, USER_ROLES, normalizePhone, isValidEmail, MIN_PASSWORD_LENGTH } = require('../helpers/userHelper');
+const { sanitizeUser, normalizePhone, isValidEmail, MIN_PASSWORD_LENGTH } = require('../helpers/userHelper');
 const { isOwnProfilePhotoUrl } = require('../helpers/cloudinaryHelper.js');
 
 exports.getUser = async (req, res, next) => {
@@ -80,6 +80,13 @@ exports.updateUser = async (req, res, next) => {
             const normalizedPhone = phone ? normalizePhone(phone) : null;
             if (phone && !normalizedPhone) {
                 return next(errorResponse('Nomor HP tidak valid', statusCode.bad_request));
+            }
+            // Pemilik wajib punya nomor WhatsApp supaya penyewa bisa menghubungi
+            if (!normalizedPhone) {
+                const [current] = await db.query('SELECT role FROM users WHERE id = ?', [id]);
+                if (current[0]?.role === 'owner') {
+                    return next(errorResponse('Nomor WhatsApp wajib diisi untuk pemilik barang', statusCode.bad_request));
+                }
             }
             fields.push('phone = ?');
             values.push(normalizedPhone);
@@ -183,30 +190,39 @@ exports.updatePhoto = async (req, res, next) => {
     }
 };
 
-exports.updateRole = async (req, res, next) => {
+// Seeker naik menjadi pemilik barang. Satu arah: akun yang sudah pemilik tidak bisa kembali.
+// Nomor WhatsApp wajib sudah terisi (diisi di profil sebelum memanggil ini).
+exports.upgradeToOwner = async (req, res, next) => {
     try {
         const id = req.id_user;
-        const { role } = req.body;
 
-        if (!USER_ROLES.includes(role)) {
-            return next(errorResponse('Role harus seeker atau owner', statusCode.bad_request));
-        }
-
-        const [updateResult] = await db.query(
-            'UPDATE users SET role = ?, updated_at = NOW() WHERE id = ?',
-            [role, id]
-        );
-
-        if (updateResult.affectedRows === 0) {
+        const [users] = await db.query('SELECT * FROM users WHERE id = ? AND status = 1', [id]);
+        const current = users[0];
+        if (!current) {
             return next(errorResponse('User tidak ditemukan', statusCode.not_found));
         }
+        if (current.role === 'owner') {
+            return next(errorResponse('Akun ini sudah menjadi pemilik barang', statusCode.conflict));
+        }
+        if (!current.phone) {
+            return next(errorResponse('Lengkapi nomor WhatsApp sebelum menjadi pemilik barang', statusCode.bad_request));
+        }
 
-        const [users] = await db.query('SELECT * FROM users WHERE id = ?', [id]);
+        // WHERE role = 'seeker' menjaga upgrade tidak bisa dijalankan dua kali
+        const [updateResult] = await db.query(
+            "UPDATE users SET role = 'owner', owner_upgraded_at = NOW(), updated_at = NOW() WHERE id = ? AND role = 'seeker'",
+            [id]
+        );
+        if (updateResult.affectedRows === 0) {
+            return next(errorResponse('Akun ini sudah menjadi pemilik barang', statusCode.conflict));
+        }
+
+        const [updated] = await db.query('SELECT * FROM users WHERE id = ?', [id]);
 
         res.status(statusCode.success).json({
             code: statusCode.success,
-            message: 'Tipe user berhasil diperbarui.',
-            data: sanitizeUser(users[0])
+            message: 'Akun berhasil menjadi pemilik barang.',
+            data: sanitizeUser(updated[0])
         });
     } catch (error) {
         next(error);

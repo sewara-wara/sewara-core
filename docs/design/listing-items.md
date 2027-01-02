@@ -1,6 +1,6 @@
 # Desain: Listing Alat (Items)
 
-Status: **Diimplementasi (v1), lalu diperluas.** Ini adalah keputusan awal. Kondisi terbaru ada di [alur aplikasi](flow.md) dan [skema database](../database/schema.md). Bagian 3 (skema), 7 (endpoint), dan 9 (rencana migrasi) di bawah sudah usang.
+Status: **Diimplementasi (v1), lalu diperluas.** Ini adalah keputusan awal. Kondisi terbaru ada di [alur aplikasi](flow.md) dan [skema database](../database/schema.md). Bagian 3 (skema), 7 (endpoint), dan 9 (rencana migrasi) di bawah sudah usang. Rekening owner sekarang opsional, bukan syarat posting.
 
 Dokumen ini mendeskripsikan aturan untuk menyewakan alat dan barang (kamera, kompor, scaffolding, dan sejenisnya) di Sewara. Properti (rumah dan ruko) sekarang juga disimpan di tabel `listings`, dengan detail di `property_details`.
 

@@ -17,7 +17,7 @@ router.get('/user/detail', auth.verifyToken, user.getUserDetail);
 router.post('/user/update', auth.verifyToken, user.updateUser);
 router.post('/user/update-password', auth.verifyToken, user.updatePassword);
 router.post('/user/update-photo', auth.verifyToken, user.updatePhoto);
-router.post('/user/update-role', auth.verifyToken, user.updateRole);
+router.post('/user/upgrade-owner', auth.verifyToken, user.upgradeToOwner);
 router.delete('/user/delete', auth.verifyToken, user.deleteUser);
 
 const uploadController = require('../controllers/uploadController.js');

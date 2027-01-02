@@ -7,7 +7,7 @@ Kontrak endpoint REST API Sewara Core: payload yang dikirim client dan bentuk re
 | Fitur | Dokumen | Isi |
 | --- | --- | --- |
 | Auth | [auth.md](auth.md) | Login, register, verifikasi email, kirim ulang OTP |
-| User | [user.md](user.md) | Profil, ubah data, foto profil, tipe user, ganti password, hapus akun |
+| User | [user.md](user.md) | Profil, ubah data, foto profil, ganti password, hapus akun |
 | Upload | [upload.md](upload.md) | Signature dan cara upload foto ke Cloudinary |
 | Barang | [item.md](item.md) | Pasang, ubah, dan hapus barang (`category` = `item`) |
 | Properti | [property.md](property.md) | Pasang, ubah, dan hapus rumah / ruko (`category` = `property`) |
@@ -32,13 +32,12 @@ Semua endpoint di bawah sudah aktif di [app/routers/router.js](../../app/routers
 | POST | [`/user/update`](user.md#post-userupdate) | Ya | ✅ Aktif |
 | POST | [`/user/update-password`](user.md#post-userupdate-password) | Ya | ✅ Aktif |
 | POST | [`/user/update-photo`](user.md#post-userupdate-photo) | Ya | ✅ Aktif |
-| POST | [`/user/update-role`](user.md#post-userupdate-role) | Ya | ✅ Aktif |
 | DELETE | [`/user/delete`](user.md#delete-userdelete) | Ya | ✅ Aktif |
 | POST | [`/upload/signature`](upload.md#post-uploadsignature) | Ya | ✅ Aktif |
-| POST | [`/item`](item.md#post-item) | Ya (owner) | ✅ Aktif |
+| POST | [`/item`](item.md#post-item) | Ya | ✅ Aktif |
 | POST | [`/item/:id/update`](item.md#post-itemidupdate) | Ya (pemilik) | ✅ Aktif |
 | DELETE | [`/item/:id`](item.md#delete-itemid) | Ya (pemilik) | ✅ Aktif |
-| POST | [`/property`](property.md#post-property) | Ya (owner) | ✅ Aktif |
+| POST | [`/property`](property.md#post-property) | Ya | ✅ Aktif |
 | POST | [`/property/:id/update`](property.md#post-propertyidupdate) | Ya (pemilik) | ✅ Aktif |
 | DELETE | [`/property/:id`](property.md#delete-propertyid) | Ya (pemilik) | ✅ Aktif |
 | GET | [`/listing`](listing.md#get-listing) | Tidak | ✅ Aktif |
@@ -52,9 +51,9 @@ Semua endpoint di bawah sudah aktif di [app/routers/router.js](../../app/routers
 | POST | [`/booking`](booking.md#post-booking) | Ya | ✅ Aktif |
 | GET | [`/booking/mine`](booking.md#get-bookingmine) | Ya | ✅ Aktif |
 | GET | [`/booking/incoming`](booking.md#get-bookingincoming) | Ya | ✅ Aktif |
-| POST | [`/booking/:id/confirm`](booking.md#post-bookingidconfirm) | Ya (owner) | ✅ Aktif |
+| POST | [`/booking/:id/confirm`](booking.md#post-bookingidconfirm) | Ya (pemilik listing) | ✅ Aktif |
 | POST | [`/booking/:id/cancel`](booking.md#post-bookingidcancel) | Ya | ✅ Aktif |
-| POST | [`/booking/:id/complete`](booking.md#post-bookingidcomplete) | Ya (owner) | ✅ Aktif |
+| POST | [`/booking/:id/complete`](booking.md#post-bookingidcomplete) | Ya (pemilik listing) | ✅ Aktif |
 
 Endpoint `/property` lama (daftar, detail, `/property/mine`, `/property/cities`, status, simpan) dan `/tenant` sudah dihapus. Client harus pindah ke `/listing` dan `/saved`.
 
@@ -172,7 +171,6 @@ Data user yang dikembalikan API selalu dalam bentuk ini. Password dan token tida
 | `name` | string | Nama |
 | `email` | string | Email |
 | `phone` | string \| null | Nomor WhatsApp dalam format `628xxx`, lihat [format nomor HP](#format-nomor-hp) |
-| `role` | string | `seeker` (pencari) atau `owner` (pemilik) |
 | `image_profile` | string \| null | URL foto profil |
 | `is_verified` | number | `1` = email sudah diverifikasi, `0` = belum |
 | `created_at` | string (ISO 8601) | Waktu dibuat |

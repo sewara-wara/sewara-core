@@ -91,13 +91,17 @@ const findOwnedRow = async (req, category) => {
 // Checks that the logged-in user may post a listing. Returns the user row.
 const checkCanPost = async (userId) => {
     const [users] = await db.query(
-        `SELECT phone FROM users WHERE id = ? AND status = 1`,
+        `SELECT role, phone FROM users WHERE id = ? AND status = 1`,
         [userId]
     );
     const user = users[0];
 
     if (!user) {
         throw errorResponse('User tidak ditemukan', statusCode.not_found);
+    }
+    // Hanya pemilik yang bisa memasang barang. Seeker naik dulu lewat POST /user/upgrade-owner.
+    if (user.role !== 'owner') {
+        throw errorResponse('Hanya pemilik barang yang bisa memasang barang', statusCode.forbidden);
     }
     // Renters contact owners through WhatsApp, and payments go to the owner's account
     if (!user.phone) {

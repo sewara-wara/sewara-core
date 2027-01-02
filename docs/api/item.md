@@ -12,12 +12,10 @@ Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipak
 
 | Field | Tipe | Keterangan |
 | --- | --- | --- |
-| `brand` | string \| null | Merek, maksimal 100 karakter |
-| `model` | string \| null | Model, maksimal 100 karakter |
-| `item_condition` | string | `new` (baru), `good` (baik), atau `fair` (layak pakai) |
 | `deposit_type` | string | `none`, `money`, atau `id_card`. Hanya informasi untuk penyewa |
 | `deposit_amount` | number \| null | Nominal deposit per unit. Wajib jika `deposit_type` = `money` |
-| `delivery` | string | `pickup` (ambil sendiri), `delivery` (diantar), atau `both` |
+| `delivery` | string | `pickup` (ambil sendiri) atau `delivery` (diantar) |
+| `delivery_fee` | number \| null | Ongkos antar. Wajib jika `delivery` = `delivery`, boleh 0 (gratis). Diisi `null` jika `pickup` |
 | `notes` | string \| null | Catatan, maksimal 1000 karakter |
 
 ---
@@ -26,9 +24,9 @@ Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipak
 
 **Auth:** wajib. Syarat posting ada di bawah.
 
-Pasang barang baru. Syarat sebelum bisa memposting:
+Pasang barang baru. Hanya pemilik barang (lihat [upgrade](user.md#post-userupgrade-owner)). Syarat sebelum bisa memposting:
 - Nomor WhatsApp terisi di profil.
-- Persetujuan ketentuan pemasangan (`terms_accepted` = `true` dan `terms_version` = `listing-v1`).
+- Persetujuan ketentuan pemasangan (`terms_accepted` = `true` dan `terms_version` = `listing-v1`). Teks lengkapnya ada di [syarat-barang.html](https://sewara-core.netlify.app/syarat-barang.html).
 
 ### Request
 
@@ -47,12 +45,10 @@ Pasang barang baru. Syarat sebelum bisa memposting:
   "terms_accepted": true,
   "terms_version": "listing-v1",
   "details": {
-    "brand": "Canon",
-    "model": "EOS R6",
-    "item_condition": "good",
     "deposit_type": "money",
     "deposit_amount": 500000,
-    "delivery": "pickup",
+    "delivery": "delivery",
+    "delivery_fee": 0,
     "notes": "Tidak termasuk lensa"
   }
 }
