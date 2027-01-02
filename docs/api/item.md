@@ -26,7 +26,7 @@ Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipak
 
 Pasang barang baru. Hanya pemilik barang (lihat [upgrade](user.md#post-userupgrade-owner)). Syarat sebelum bisa memposting:
 - Nomor WhatsApp terisi di profil.
-- Persetujuan ketentuan pemasangan (`terms_accepted` = `true` dan `terms_version` = `listing-v1`). Teks lengkapnya ada di [syarat-barang.html](https://sewara-core.netlify.app/syarat-barang.html).
+- Persetujuan ketentuan pemasangan (`terms_accepted` = `true` dan `terms_version` = `listing-v1`). Teks lengkapnya ada di [syarat-barang](https://sewara-web.netlify.app/syarat-barang/).
 
 ### Request
 
