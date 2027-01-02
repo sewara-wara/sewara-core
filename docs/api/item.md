@@ -2,7 +2,7 @@
 
 Memposting, mengubah, dan menghapus barang yang disewakan: kamera, kompor, scaffolding, dan sejenisnya. Barang tersimpan sebagai [listing](listing.md) dengan `category` = `item`, dan data khususnya di tabel `item_details`.
 
-Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipakai akun dengan `role` = `owner`. Untuk membaca, mengubah status, dan cek ketersediaan, pakai [listing](listing.md).
+Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipakai akun yang sudah punya nomor WhatsApp. Untuk membaca, mengubah status, dan cek ketersediaan, pakai [listing](listing.md).
 
 > Base URL, header `x-access-token`, format response, dan error umum ada di [README.md](README.md#informasi-umum).
 
@@ -24,11 +24,10 @@ Semua endpoint di halaman ini butuh header `x-access-token` dan hanya bisa dipak
 
 ## POST /item
 
-**Auth:** wajib, `role` = `owner`.
+**Auth:** wajib. Syarat posting ada di bawah.
 
 Pasang barang baru. Syarat sebelum bisa memposting:
 - Nomor WhatsApp terisi di profil.
-- Rekening (`bank_name`, `bank_account_no`, `bank_account_name`) terisi.
 - Persetujuan ketentuan pemasangan (`terms_accepted` = `true` dan `terms_version` = `listing-v1`).
 
 ### Request
@@ -68,6 +67,7 @@ Pasang barang baru. Syarat sebelum bisa memposting:
 | `stock` | Tidak | Jumlah unit. Default `1`, maksimal `1000` |
 | `province_id`, `city_id`, `district_id` | Ya | Kode BPS, saling berawalan |
 | `province`, `city`, `district`, `address` | Ya | Nama dan alamat |
+| `latitude`, `longitude` | Ya | Titik peta pemilik, angka desimal. Latitude -90 sampai 90, longitude -180 sampai 180. Harus dikirim bersama |
 | `terms_accepted`, `terms_version` | Ya | Lihat di atas |
 | `details` | Tidak | Objek [details item](#objek-details-item). Hanya field yang dikirim yang diisi |
 
@@ -83,9 +83,8 @@ Pasang barang baru. Syarat sebelum bisa memposting:
 }
 ```
 
-**400:** field tidak valid, atau `Lengkapi nomor WhatsApp di profil sebelum memposting`, `Lengkapi data rekening di profil sebelum memposting`, `Anda harus menyetujui ketentuan pemasangan barang`, `Isi minimal satu harga: per jam, harian, mingguan, bulanan, atau tahunan`.
+**400:** field tidak valid, atau `Lengkapi nomor WhatsApp di profil sebelum memposting`, `Anda harus menyetujui ketentuan pemasangan barang`, `Isi minimal satu harga: per jam, harian, mingguan, bulanan, atau tahunan`.
 
-**403:** `Ubah akun ke mode pemilik untuk memposting barang`.
 
 ---
 

@@ -126,6 +126,25 @@ exports.validateListing = (body, userId) => {
         district_id: districtId
     });
 
+    // Titik peta (opsional di level umum; barang mewajibkannya lewat checkCommon)
+    const hasLat = !isBlank(b.latitude);
+    const hasLng = !isBlank(b.longitude);
+    if (hasLat !== hasLng) {
+        return { error: 'Latitude dan longitude harus diisi bersama' };
+    }
+    if (hasLat) {
+        const latitude = Number(b.latitude);
+        const longitude = Number(b.longitude);
+        if (!(latitude >= -90 && latitude <= 90) || !(longitude >= -180 && longitude <= 180)) {
+            return { error: 'Titik lokasi tidak valid' };
+        }
+        values.latitude = latitude;
+        values.longitude = longitude;
+    } else {
+        values.latitude = null;
+        values.longitude = null;
+    }
+
     return { values };
 };
 
@@ -271,8 +290,8 @@ exports.CATEGORY_DETAILS = {
         columns: ['brand', 'model', 'item_condition', 'deposit_type', 'deposit_amount', 'delivery', 'notes'],
         validate: validateItemDetails,
         sanitize: sanitizeItemDetails,
-        // Extra rules applied to the common values
-        checkCommon: () => null,
+        // Extra rules applied to the common values: every item must be pinned on the map
+        checkCommon: (values) => (values.latitude === null ? 'Titik lokasi wajib dipilih di peta' : null),
         // Read by booking: deposit and minimum rental length
         bookingRules: async (conn, listingId) => {
             const [rows] = await conn.query('SELECT deposit_type FROM item_details WHERE listing_id = ?', [listingId]);
@@ -325,7 +344,9 @@ exports.sanitizeListing = (row, details) => {
             city_id: row.city_id ?? null,
             district: row.district ?? null,
             district_id: row.district_id ?? null,
-            address: row.address ?? null
+            address: row.address ?? null,
+            latitude: numberOrNull(row.latitude),
+            longitude: numberOrNull(row.longitude)
         },
         status: row.status,
         details: details ?? null,

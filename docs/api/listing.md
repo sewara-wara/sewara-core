@@ -25,7 +25,7 @@ Pembayaran dilakukan langsung ke owner, di luar aplikasi. App hanya mencatat per
 | `photos` | string[] | URL Cloudinary berurutan, foto pertama = cover. 1 sampai 8 foto |
 | `prices` | object | Harga per unit: `hour`, `day`, `week`, `month`, `year`. `null` = tidak ditawarkan |
 | `stock` | number | Jumlah unit. Barang: default `1`, maksimal `1000`. Properti: selalu `1` |
-| `location` | object | `province`, `province_id`, `city`, `city_id`, `district`, `district_id`, `address` |
+| `location` | object | `province`, `province_id`, `city`, `city_id`, `district`, `district_id`, `address`, `latitude`, `longitude` (titik peta, `null` untuk data lama) |
 | `status` | string | `active` atau `inactive` |
 | `details` | object \| null | Data khusus kategori, lihat [item](item.md#objek-details-item) dan [property](property.md#objek-details-property) |
 | `owner` | object | `id` dan `name`. Hanya di daftar dan detail |

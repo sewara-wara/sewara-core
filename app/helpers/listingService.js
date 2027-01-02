@@ -17,7 +17,8 @@ const {
 // Columns shared by every category
 const LISTING_COLUMNS = [
     'title', 'description', 'photos', 'price_hour', 'price_day', 'price_week', 'price_month', 'price_year',
-    'stock', 'province', 'province_id', 'city', 'city_id', 'district', 'district_id', 'address'
+    'stock', 'province', 'province_id', 'city', 'city_id', 'district', 'district_id', 'address',
+    'latitude', 'longitude'
 ];
 
 const SELECT_LISTING = `SELECT l.*, u.name AS owner_name
@@ -90,8 +91,7 @@ const findOwnedRow = async (req, category) => {
 // Checks that the logged-in user may post a listing. Returns the user row.
 const checkCanPost = async (userId) => {
     const [users] = await db.query(
-        `SELECT role, phone, bank_name, bank_account_no, bank_account_name
-         FROM users WHERE id = ? AND status = 1`,
+        `SELECT phone FROM users WHERE id = ? AND status = 1`,
         [userId]
     );
     const user = users[0];
@@ -99,15 +99,9 @@ const checkCanPost = async (userId) => {
     if (!user) {
         throw errorResponse('User tidak ditemukan', statusCode.not_found);
     }
-    if (user.role !== 'owner') {
-        throw errorResponse('Ubah akun ke mode pemilik untuk memposting barang', statusCode.forbidden);
-    }
     // Renters contact owners through WhatsApp, and payments go to the owner's account
     if (!user.phone) {
         throw errorResponse('Lengkapi nomor WhatsApp di profil sebelum memposting', statusCode.bad_request);
-    }
-    if (!user.bank_name || !user.bank_account_no || !user.bank_account_name) {
-        throw errorResponse('Lengkapi data rekening di profil sebelum memposting', statusCode.bad_request);
     }
     return user;
 };

@@ -58,7 +58,7 @@ Hapus listing dilakukan sebagai **soft delete** (kolom `deleted_at`), jadi baris
 | `phone` | VARCHAR(20) | Ya | | Nomor WhatsApp, format 62xxx |
 | `image_profile` | TEXT | Ya | | URL foto profil Cloudinary |
 | `password` | VARCHAR(255) | Tidak | | Hash bcrypt |
-| `role` | ENUM('seeker','owner') | Tidak | `seeker` | Owner yang boleh memposting |
+| `role` | ENUM('seeker','owner') | Tidak | `seeker` | Mode tampilan aplikasi (pencari atau pemilik). Tidak dipakai untuk izin di server |
 | `token` | VARCHAR(255) | Ya | | |
 | `fcm` | TEXT | Ya | | Token push notification |
 | `is_verified` | TINYINT(1) | Tidak | 0 | Sudah verifikasi email |
@@ -111,6 +111,8 @@ Induk untuk semua yang disewakan. Kolom umum ada di sini, kolom khusus ada di ta
 | `district_id` | VARCHAR(7) | Ya | | Kode BPS kecamatan |
 | `district` | VARCHAR(100) | Ya | | |
 | `address` | TEXT | Ya | | |
+| `latitude` | DECIMAL(10,7) | Ya | | Titik peta owner. Wajib untuk `item` (lewat API). Data lama boleh `NULL` |
+| `longitude` | DECIMAL(10,7) | Ya | | Pasangan dari `latitude` |
 | `status` | ENUM('active','inactive') | Tidak | active | `inactive` hilang dari pencarian publik |
 | `terms_version` | VARCHAR(20) | Ya | | Versi ketentuan yang disetujui, `listing-v1` |
 | `terms_accepted_at` | DATETIME | Ya | | |
@@ -175,7 +177,7 @@ Satu baris untuk setiap listing `category` = `property`. PK sekaligus FK ke `lis
 | `estimate_price` | BIGINT UNSIGNED | Tidak | | Harga per satuan saat booking dibuat |
 | `estimated_total` | BIGINT UNSIGNED | Tidak | | Perkiraan total |
 | `deposit_type` | ENUM('none','money','id_card') | Tidak | none | Salinan saat booking dibuat |
-| `status` | ENUM('pending','confirmed','cancelled','completed') | Tidak | pending | Lihat [alur status](../design/flow.md#alur-booking) |
+| `status` | ENUM('pending','confirmed','cancelled','completed') | Tidak | pending | Lihat [alur status](../design/flow-seeker.md#status-booking-dari-sisi-penyewa) |
 | `terms_version` | VARCHAR(20) | Ya | | `booking-v1` |
 | `terms_accepted_at` | DATETIME | Ya | | |
 | `created_at` | DATETIME | Tidak | now | |
